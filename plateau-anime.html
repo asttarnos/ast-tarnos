@@ -434,6 +434,48 @@ body.compo .phasebox{visibility:hidden}
  .lib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .lib-new{min-height:120px}
 }
+
+/* ===== mode simple ===== */
+#actBub[hidden],#teamBar[hidden],#paGuide[hidden]{display:none!important}
+#teamBar{position:absolute;top:20px;right:20px;display:flex;gap:6px;z-index:4}
+#teamBar button{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(15,23,42,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;cursor:pointer;text-align:left;font:inherit}
+#teamBar button:hover{background:rgba(15,23,42,.8)}
+#teamBar i{width:14px;height:14px;border-radius:50%;background:#2563eb;box-shadow:0 0 0 2px #fff;flex:none}
+#teamBar .tb-o i{background:#dc2626}
+#teamBar span{display:flex;flex-direction:column;line-height:1.1}
+#teamBar small{font-size:10.5px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#teamBar b{font-size:14.5px;font-weight:800}
+#teamBar em{font-style:normal;opacity:.6;font-size:11px}
+#teamBar .tb-o.vide{background:#dc2626;border-color:#dc2626}
+#teamBar .tb-o.vide i{background:#fff;box-shadow:none}
+.tpop{width:330px}.tpop .fgrid{grid-template-columns:repeat(4,1fr)}
+#actBub{position:absolute;z-index:6;display:flex;gap:4px;padding:5px;background:#0f172a;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.35);white-space:nowrap}
+#actBub button{display:flex;align-items:center;gap:6px;padding:8px 11px;border:0;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+#actBub button:hover{background:rgba(255,255,255,.18)}
+#actBub svg{width:18px;height:18px}
+#actBub .bb-run{color:#facc15}#actBub .bb-pass{color:#fff}#actBub .bb-drib{color:#fb923c}
+#actBub .bb-del{color:#f87171;padding:8px}#actBub .bb-det{padding:8px;color:#cbd5e1}#actBub .bb-det.on{background:#2563eb;color:#fff}
+body:not(.present) #ctx{top:84px}
+@media (max-width:900px){body:not(.present) #ctx{top:auto}}
+#actBub.pend{align-items:center;padding:5px 5px 5px 12px;background:#2563eb}
+#actBub .bb-t{color:#fff;font-weight:800;font-size:13.5px}
+#actBub.pend button{background:rgba(255,255,255,.2)}
+body.pend #pitch{cursor:crosshair}
+#paGuide{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+#paGuide .pg-h{display:flex;justify-content:space-between;align-items:center}
+#paGuide .pg-h b{font-size:13.5px;color:#1e3a8a}
+#paGuide .pg-h button{border:0;background:none;color:#64748b;cursor:pointer;font-size:14px}
+#paGuide ol{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.45;color:#1e293b}
+#paGuide li{margin:3px 0}
+#paGuide i{font-style:normal;font-weight:700;color:#2563eb}
+details.adv{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.adv summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--ink);list-style:none}
+details.adv summary::before{content:'▸ ';color:#64748b}
+details.adv[open] summary::before{content:'▾ '}
+details.adv summary small{display:block;font-weight:500;color:var(--mute);font-size:11.5px;margin-left:14px}
+#tabEtp .legend{display:none}
+@media (max-width:900px){#teamBar{position:static;order:-2;justify-content:center}#teamBar button{flex:1;max-width:220px;padding:6px 10px}#teamBar b{font-size:13.5px}
+ #actBub button{padding:8px 9px;font-size:13px}.tpop{width:min(330px,92vw)}}
 </style>
 </head>
 <body class="tool-move">
@@ -541,12 +583,14 @@ body.compo .phasebox{visibility:hidden}
         <div id="msgBox"></div>
         <label class="lb">Consigne de l'étape <small>— affichée pendant l'animation</small></label>
         <textarea id="stNote" class="fi" rows="3" placeholder="ex. Le 6 décroche côté ballon pour attirer leur 10"></textarea>
+        <details class="adv" id="advEtp"><summary>Réglages avancés <small>question, pause, chronologie, réaction auto</small></summary>
         <label class="lb">Question aux joueurs <small>— facultatif, ils répondent en dessinant</small></label>
         <textarea id="stQ" class="fi" rows="2" placeholder="ex. Leur latéral sort sur toi : tu joues où ?"></textarea>
         <label class="lb">Pause en fin d'étape</label>
         <div class="seg" id="holdSeg"><button data-h="0">Aucune</button><button data-h="1000">1 s</button><button data-h="2000">2 s</button><button data-h="3500">3,5 s</button></div>
         <label class="lb">Chronologie de l'étape</label>
         <div id="actList"></div>
+        </details>
         <div class="ctx-row">
           <button class="btn sm" id="stUp" title="Avancer l'étape">◀</button><button class="btn sm" id="stDn" title="Reculer l'étape">▶</button>
           <button class="btn sm" id="stDup">Dupliquer l'étape</button>
@@ -609,7 +653,7 @@ const MATS={
  echelle:{l:'Échelle',sh:[{d:'M-2 -.45H2V.45H-2Z',f:'none',s:'#facc15',w:.15},{d:'M-1.5 -.45V.45M-1 -.45V.45M-.5 -.45V.45M0 -.45V.45M.5 -.45V.45M1 -.45V.45M1.5 -.45V.45',f:'none',s:'#facc15',w:.12}],fixed:1},
  cerceau:{l:'Cerceau',sh:[{d:cp(.6),f:'none',s:'#22d3ee',w:.2}]}
 };
-const ADDS=[['o','Adversaire'],['p','Joueur bleu'],['n','Joker'],['b','Ballon'],['s','Projecteur'],['m:cone','Plot'],['m:coupelle','Coupelle'],['m:piquet','Piquet'],['m:mannequin','Mannequin'],['m:minibut','Mini-but'],['m:but','But'],['m:echelle','Échelle'],['m:cerceau','Cerceau']];
+const ADDS=[['b','Ballon'],['m:cone','Plot'],['m:coupelle','Coupelle'],['m:piquet','Piquet'],['m:mannequin','Mannequin'],['m:minibut','Mini-but'],['m:but','But'],['m:echelle','Échelle'],['m:cerceau','Cerceau'],['p','+1 joueur'],['o','+1 adversaire'],['n','Joker'],['s','Projecteur']];
 const isImg=p=>((p||ph())||{}).kind==='image';
 const POSL={'4-2-2-2':['GB','DG','DCG','DCD','DD','MDG','MDD','MOG','MOD','ATG','ATD'],'4-4-2':['GB','DG','DCG','DCD','DD','MG','MCG','MCD','MD','ATG','ATD'],'4-3-3':['GB','DG','DCG','DCD','DD','MDC','MCG','MCD','AG','AC','AD'],'4-2-3-1':['GB','DG','DCG','DCD','DD','MDG','MDD','AG','MOC','AD','BU'],'3-5-2':['GB','DCG','DC','DCD','PG','MCG','MCD','PD','MOC','ATG','ATD'],'4-4-1-1':['GB','DG','DCG','DCD','DD','MG','MCG','MCD','MD','MOC','BU']};
 const FORM_GROUPS={'4 défenseurs':['4-4-2','4-1-2-1-2','4-4-1-1','4-2-2-2','4-3-3','4-1-2-3','4-2-1-3','4-2-3-1','4-1-4-1','4-5-1','4-3-2-1','4-3-1-2','4-1-3-2','4-2-4'],'3 défenseurs':['3-5-2','3-4-3','3-4-1-2','3-4-2-1','3-6-1','3-1-4-2','3-5-1-1','3-3-3-1','3-1-2-1-3','3-2-4-1','3-3-4'],'5 défenseurs':['5-3-2','5-4-1','5-2-3','5-2-1-2','5-3-1-1'],'Formes de construction':['2-3-5','3-2-5','2-4-4','2-4-2-2','2-2-4-2','3-1-6']};
@@ -668,7 +712,7 @@ let DB={phases:[],cur:0,extra:[],opts:{half:0,grid:false,size:1,ov:{}}};
 let PHOTO_OVR={};
 let R=[];
 const S={step:0,tool:'move',sel:null,playing:false,speed:1,loop:false,vert:false,mode:'coach',proposal:false,temp:null,starts:null,ends:null,rosterSrc:'',rq:'',viewerData:null,
- T:null,TL:null,clock:0,curK:0,focus:null,tv:false,boost:1,addKind:'o',_ps:null,_bg:null};
+ T:null,TL:null,clock:0,curK:0,focus:null,tv:false,boost:1,addKind:'m:cone',_ps:null,_bg:null};
 let hist=[],redo=[];
 
 /* ---------------- petits outils ---------------- */
@@ -997,7 +1041,7 @@ function linksSVG(P,edit){const p=ph();if(!p.links||!p.links.length)return'';con
   return s+'</g>'}).join('')}
 function handleSVG(x,y,h,sq){return`<g data-h="${h}" style="cursor:pointer"><circle cx="${f2(x)}" cy="${f2(y)}" r="2.1" fill="transparent"/>${sq?`<rect x="${f2(x-.8)}" y="${f2(y-.8)}" width="1.6" height="1.6" rx=".3" fill="#fff" stroke="#2563eb" stroke-width=".3" transform="rotate(45 ${f2(x)} ${f2(y)})"/>`:`<circle cx="${f2(x)}" cy="${f2(y)}" r=".95" fill="#fff" stroke="#2563eb" stroke-width=".32"/>`}</g>`}
 
-function actHandles(P){const p=ph();if(S.compoView||S.mode==='viewer'&&!S.proposal)return'';if(!S.sel||S.sel.t!=='ent'||S.tool!=='move')return'';const e=entById(S.sel.id);if(!e||!MOVERS.has(e.k)||!P[e.id])return'';
+function actHandles(P){return'';const p=ph();if(S.compoView||S.mode==='viewer'&&!S.proposal)return'';if(!S.sel||S.sel.t!=='ent'||S.tool!=='move')return'';const e=entById(S.sel.id);if(!e||!MOVERS.has(e.k)||!P[e.id])return'';
  const q=P[e.id],b=ballOf(p),hasB=b&&P[b.id]&&dist(P[b.id],q)<3.3;const r=3.6*SZ();
  const off=i=>{const dx=r,dy=(i-(hasB?1:0))*2.9*SZ();return S.vert?{x:q.x-dy,y:q.y+dx}:{x:q.x+dx,y:q.y+dy}};
  const H=[['run','#facc15','⇢']].concat(hasB?[['pass','#ffffff','➜'],['drib','#fb923c','〰']]:[]);
@@ -1108,7 +1152,7 @@ function renderSide(){
  const ro=p.roles||{};const ids=Object.keys(ro).filter(id=>ro[id]&&entById(id));
  $('#rolesList').innerHTML=ids.length?`<label class="lb">Rôles individuels</label>`+ids.map(id=>`<div class="rl"><b>${esc(entName(entById(id)))}</b><span>${esc(ro[id])}</span></div>`).join(''):'<div class="hint">Astuce : touche un joueur sur le terrain pour lui écrire son rôle dans cette phase. Il le verra en choisissant « Mon rôle ».</div>';
 }
-function ganttHTML(G){if(!G.length)return'<div class="hint">Aucun mouvement. Choisis « Course », « Passe » ou « Conduite », puis glisse depuis un joueur. Glisse depuis le bout d\'une flèche pour enchaîner une 2e course.</div>';
+function ganttHTML(G){if(!G.length)return'<div class="hint">Aucun mouvement. Touche un joueur sur le terrain, puis « Course », « Passe » ou « Conduite ».</div>';
  const U=Math.max(3,Math.ceil(Math.max(...G.map(g=>g.st+g.du))+.5));const pc=v=>f2(v/U*100);
  return`<div class="gantt" data-u="${U}"><div class="gsc">${Array.from({length:U+1},(_,i)=>`<span style="left:${pc(i)}%">${i}</span>`).join('')}</div>`+G.map(g=>{const a=g.a,e=entById(a.ent),tg=a.tgt?entById(a.tgt):null;const lab=a.type==='pass'?`➜ ${tg?entName(tg):'Passe'}`:(a.type==='run'?'⇢ ':'〰 ')+entName(e);
   return`<div class="grow${isSel('act',a.id)?' on':''}"><span class="glab" data-pick="${a.id}">${esc(lab)}</span><div class="gtr"><div class="gbar ${a.type}" data-g="${a.id}" style="left:${pc(g.st)}%;width:${pc(g.du)}%"><i class="gres"></i></div></div></div>`}).join('')+`<div class="ghint">Glisse une barre pour décaler le départ, tire son bord droit pour la vitesse. 1 graduation = 1 temps.</div></div>`}
@@ -1191,6 +1235,7 @@ function onDown(ev){
  if(S.tool==='ink'||!edit){drag={type:'ink',pts:[w],el:null};return}
  if(S.T!=null){toEdit();renderAll()}
  const p=ph(),k=S.step,P=S.starts[k];
+ if(S.pend){const pd=S.pend;S.pend=null;document.body.classList.remove('pend');const e=entById(pd.ent);if(e&&P[e.id]){if(pd.type==='pass'){const b=ballOf(p);if(b&&P[b.id]){drag={type:'new',atype:'pass',ent:b.id,from:P[b.id]};S.temp={kind:'arrow',type:'pass',ent:b.id,s:P[b.id],e:w};renderBoard();return}}else{drag={type:'new',atype:pd.type,ent:e.id};S.temp={kind:'arrow',type:pd.type,ent:e.id,s:P[e.id],e:w};renderBoard();return}}}
  if(el&&el.dataset.h&&el.dataset.h.startsWith('ar:')){const t=el.dataset.h.slice(3);const e=entById(S.sel.id);if(t==='pass'){const b=ballOf(p);drag={type:'new',atype:'pass',ent:b.id,from:P[b.id]};S.temp={kind:'arrow',type:'pass',ent:b.id,s:P[b.id],e:w}}else{drag={type:'new',atype:t,ent:e.id};S.temp={kind:'arrow',type:t,ent:e.id,s:P[e.id],e:w}}renderBoard();return}
  if(el&&el.dataset.h){drag={type:'h',h:el.dataset.h,moved:false};return}
  const tool=S.compoView?'move':S.tool;
@@ -1394,7 +1439,7 @@ function compoAssign(rk){const p=compoPh();const sel=S.sel&&S.sel.t==='ent'?p.en
  const empty=p.ents.find(e=>/^c/.test(e.id)&&!e.rk)||p.ents.find(e=>e.id==='bx');if(!empty){toast('Compo complète : touche un joueur à remplacer');return}empty.rk=rk;syncCompo();renderAll();toast(`${rget(rk).pre} ${empty.id==='bx'?'sur le banc':'titulaire'}`)}
 function freeSpot(){const P=S.starts[S.step];const occ=Object.values(P);for(const s of FORMS['4-2-2-2']){const q={x:s[0],y:s[1]};if(!occ.some(o=>dist(o,q)<4))return q}for(let x=6;x<100;x+=5){const q={x,y:W+1.2};if(!occ.some(o=>dist(o,q)<3))return q}return{x:52.5,y:34}}
 function placeFormation(team,form){
- toEdit();const p=ph();snapshot();const slots=FORMS[form];const k=S.step;
+ toEdit();const p=ph();snapshot();const slots=FORMS[form];const k=S.step;p.sys=Object.assign({},p.sys,{[team]:form});
  const pos=i=>team==='p'?{x:slots[i][0],y:slots[i][1]}:{x:L-slots[i][0],y:W-slots[i][1]};
  const mine=p.ents.filter(e=>e.k===team);
  if(team==='p'&&!mine.length){const gk=R.find(r=>r.gk);const list=(gk?[gk]:[]).concat(R.filter(r=>r!==gk));slots.forEach((s,i)=>{const r=list[i];addEnt(p,'p',pos(i),{rk:r?r.k:null,num:r?null:i+1})})}
@@ -1710,7 +1755,7 @@ function openForms(anchor){
  pop.onclick=e=>{const ft=e.target.closest('[data-ft]');if(ft){S.formTeam=ft.dataset.ft;pop.innerHTML=draw();return}
   if(e.target.closest('[data-savef]')){saveCustomForm();return}
   const cb=e.target.closest('[data-comp]');if(cb){importCompo(+cb.dataset.comp);return}const t=e.target.closest('[data-form]');if(!t)return;const i=t.dataset.form.indexOf(':');const team=t.dataset.form.slice(0,i),f=t.dataset.form.slice(i+1);
-  if(team==='clear'){snapshot();const p=ph();const ids=new Set(p.ents.filter(x=>x.k==='o').map(x=>x.id));p.ents=p.ents.filter(x=>!ids.has(x.id));p.steps.forEach(s=>{s.acts=s.acts.filter(a=>!ids.has(a.ent));s.acts.forEach(a=>{if(ids.has(a.tgt))a.tgt=null})});closePop();commit();return}placeFormation(team,f);toast(`${team==='p'?'Ton équipe':'L\'adversaire'} en ${f}`)};
+  if(team==='clear'){snapshot();if(ph().sys)delete ph().sys.o;const p=ph();const ids=new Set(p.ents.filter(x=>x.k==='o').map(x=>x.id));p.ents=p.ents.filter(x=>!ids.has(x.id));p.steps.forEach(s=>{s.acts=s.acts.filter(a=>!ids.has(a.ent));s.acts.forEach(a=>{if(ids.has(a.tgt))a.tgt=null})});closePop();commit();return}placeFormation(team,f);toast(`${team==='p'?'Ton équipe':'L\'adversaire'} en ${f}`)};
 }
 function saveCustomForm(){toEdit();renderBoard();const p=ph(),P=S.starts[S.step];const mine=p.ents.filter(e=>e.k==='p'&&P[e.id]).slice(0,11);if(mine.length<11){toast('Il faut 11 joueurs de ton équipe sur le terrain');return}
  const gk=mine.reduce((a,b)=>P[a.id].x<P[b.id].x?a:b);const rest=mine.filter(e=>e!==gk).sort((a,b)=>P[a.id].x-P[b.id].x||P[a.id].y-P[b.id].y);
@@ -1824,7 +1869,7 @@ function openNew(anchor){
 function addIcon(k){if(k.startsWith('m:')){const M=MATS[k.slice(2)];const sc=M.fixed?(k==='m:but'?.38:.75):1.3;return`<svg viewBox="-3 -3 6 6"><g transform="scale(${sc})">${M.sh.map(q=>`<path d="${q.d}" fill="${q.f||'none'}" ${q.s?`stroke="${q.s==='#fff'?'#475569':q.s}" stroke-width="${q.w||.12}"`:''}/>`).join('')}</g></svg>`}
  const c={o:['#dc2626','#fff','3'],p:['#1e40af','#fff','5'],n:['#facc15','#0b1220','J'],b:['#fff','#0b1220','']}[k];if(k==='s')return`<svg viewBox="-3 -3 6 6"><ellipse rx="2.6" ry="1.3" fill="rgba(253,224,71,.35)" stroke="#ca8a04" stroke-width=".35"/></svg>`;
  return`<svg viewBox="-3 -3 6 6"><circle r="${k==='b'?1.1:2}" fill="${c[0]}" stroke="${k==='b'?'#0b1220':'#fff'}" stroke-width="${k==='b'?.25:.3}"/>${k==='b'?'<circle r=".4" fill="#0b1220"/>':`<text y=".7" text-anchor="middle" font-size="2" font-weight="800" fill="${c[1]}" font-family="Inter,sans-serif">${c[2]}</text>`}</svg>`}
-function openAdd(anchor){const pop=openPop(anchor,`<div class="ctx-l">Ajouter sur le terrain</div><div class="addgrid">${ADDS.map(([k,l])=>`<button data-a="${k}" class="${S.addKind===k&&S.tool==='add'?'on':''}">${addIcon(k)}${l}</button>`).join('')}</div><div class="ctx-hint">Touche le terrain pour poser. Plots, coupelles, piquets, mannequins : <b>glisse</b> pour poser une ligne entière.</div>`);
+function openAdd(anchor){const pop=openPop(anchor,`<div class="ctx-l">Matériel — choisis puis touche le terrain</div><div class="addgrid">${ADDS.map(([k,l])=>`<button data-a="${k}" class="${S.addKind===k&&S.tool==='add'?'on':''}">${addIcon(k)}${l}</button>`).join('')}</div><div class="ctx-hint">Touche le terrain pour poser. Plots, coupelles, piquets, mannequins : <b>glisse</b> pour poser une ligne entière.</div>`);
  pop.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;S.addKind=b.dataset.a;setTool('add');buildTools();closePop()}}
 function renderCompoTab(){const box=$('#tabCmp');if(!box||!DB.compo)return;const c=DB.compo;const selId=S.compoView&&S.sel&&S.sel.t==='ent'?S.sel.id:null;
  const row=(rk,lab,id,i,bench)=>{const r=rget(rk);return`<div class="crow${selId===id?' on':''}" data-cid="${id}"><span class="cpos">${esc(lab)}</span><span class="cav" style="${r&&r.photo?`background-image:url('${esc(r.photo)}')`:''}">${r?(r.photo?'':esc(initials(r.pre))):'+'}</span><span class="cnm">${r?esc(r.nom):'<i>à choisir</i>'}</span>${r&&r.num!=null?`<small>${esc(r.num)}</small>`:''}${!bench&&r?`<button class="ccap${c.slots[i].capt?' on':''}" data-capt="${i}" title="Capitaine">C</button>`:''}</div>`};
@@ -2032,7 +2077,7 @@ function renderLib(){const el=$('#libUI');const q=(S.libQ||'').toLowerCase();con
   if(!L.length)body=`<div class="lib-empty">${{jeu:'Aucune phase de jeu pour l\'instant.',seance:'Aucun exercice pour l\'instant.',image:'Aucune analyse : importe une capture d\'écran ou un clip pour dessiner dessus.',prop:'Les propositions que tes joueurs t\'envoient arriveront ici.'}[S.libTab]}</div>`;
   if(S.libTab!=='prop')body+=`<div class="lib-grid" style="margin-top:12px"><button class="lib-card lib-new" data-l="new-${S.libTab}"><span>＋</span><b>${{jeu:'Nouvelle phase de jeu',seance:'Nouvel exercice',image:'Nouvelle analyse (capture / clip)'}[S.libTab]}</b></button></div>`}
  const cur=ph();
- el.innerHTML=`<header class="lib-top"><div class="brand2"><b>Plateau tactique</b><small>AST Tarnos</small></div><input class="fi lib-q" placeholder="🔍 Rechercher…" value="${esc(S.libQ||'')}"><span class="sp"></span>${cur&&!el._first?`<button class="btn" data-l="close">Reprendre « ${esc(cur.nom.length>28?cur.nom.slice(0,26)+'…':cur.nom)} » →</button>`:''}</header>
+ el.innerHTML=`<header class="lib-top">${window.top===window?'<div class="brand2"><b>Plateau tactique</b><small>AST Tarnos</small></div>':''}<input class="fi lib-q" placeholder="🔍 Rechercher…" value="${esc(S.libQ||'')}"><span class="sp"></span>${cur&&!el._first?`<button class="btn" data-l="close">Reprendre « ${esc(cur.nom.length>28?cur.nom.slice(0,26)+'…':cur.nom)} » →</button>`:''}</header>
  <nav class="lib-tabs">${LIBT.map(([k,ic,l])=>`<button data-tab="${k}" class="${S.libTab===k?'on':''}">${ic} ${l} <small>${cnt(k)}</small></button>`).join('')}</nav>
  <main class="lib-main">${body}</main>`;
  const qi=el.querySelector('.lib-q');if(S._libFocus){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length);S._libFocus=false}}
@@ -2069,19 +2114,15 @@ const TOOLS0=[
 ];
 const TOOLS=TOOLS0;
 const TOOLS2=[
- {k:'move',l:'Déplacer',ic:'<path d="M5 3l14 7-6 2-2 6z" fill="currentColor"/>'},
- {k:'run',l:'Course',ic:'<path d="M3 19 L17 7" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2.4" fill="none"/><path d="M13 5h7v7z" fill="currentColor"/>'},
- {k:'pass',l:'Passe',ic:'<path d="M3 19 L17 7" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M13 5h7v7z" fill="currentColor"/>'},
- {k:'drib',l:'Conduite',ic:'<path d="M3 19c2-1 1-4 3.5-5s2.5 2 5 0 1-4 4-5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M14 4h6v6z" fill="currentColor"/>'},
- '-',
- {k:'zmenu',l:'Zones',ic:'<path d="M5 13c-1-4 2-8 6-8s9 1 9 5-3 3-3 6-3 4-6 3-5-2-6-6z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/>',c:1},
- {k:'add',l:'Ajouter',ic:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v9M7.5 12h9" stroke="currentColor" stroke-width="2"/>',c:1},
- {k:'forms',l:'Systèmes',ic:'<g fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="10" cy="18" r="1.8"/><circle cx="15" cy="9" r="1.8"/><circle cx="15" cy="15" r="1.8"/><circle cx="20" cy="12" r="1.8"/></g>',c:1},
+ {k:'move',l:'Main',ic:'<path d="M5 3l14 7-6 2-2 6z" fill="currentColor"/>'},
+ {k:'add',l:'Matériel',ic:'<path d="M12 3 L18 19 H6 Z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="2"/>',c:1},
+ {k:'zmenu',l:'Zone',ic:'<path d="M5 13c-1-4 2-8 6-8s9 1 9 5-3 3-3 6-3 4-6 3-5-2-6-6z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/>',c:1},
+ {k:'ink',l:'Feutre',ic:'<path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 7l3 3" stroke="currentColor" stroke-width="1.8"/>'},
  '-',
  {k:'xmore',l:'Plus',ic:'<g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g>'}
 ];
-const ZTOOLS={rect:'Rectangle',ell:'Rond',free:'Libre',zseq:'Du ballon'},XTOOLS={link:'Liaison',ink:'Feutre'};
-function buildTools(){$("#tools").innerHTML=TOOLS2.map(t=>t==='-'?'<div class="tsep"></div>':`<button class="tool${t.c?' coach-tool':''}" data-tool="${t.k}" title="${t.l}"><svg viewBox="0 0 24 24">${t.ic}</svg>${t.l}${t.k==='add'?`<span class="sub">${esc((ADDS.find(a=>a[0]===S.addKind)||['',''])[1])}</span>`:t.k==='zmenu'&&ZTOOLS[S.tool]?`<span class="sub">${ZTOOLS[S.tool]}</span>`:t.k==='xmore'&&XTOOLS[S.tool]?`<span class="sub">${XTOOLS[S.tool]}</span>`:''}</button>`).join('');hlTools()}
+const ZTOOLS={rect:'Rectangle',ell:'Rond',free:'Libre',zseq:'Du ballon'},XTOOLS={link:'Liaison',run:'Course',pass:'Passe',drib:'Conduite'};
+function buildTools(){$("#tools").innerHTML=TOOLS2.map(t=>t==='-'?'<div class="tsep"></div>':`<button class="tool${t.c?' coach-tool':''}" data-tool="${t.k}" title="${t.l}"><svg viewBox="0 0 24 24">${t.ic}</svg>${t.l}${t.k==='add'&&S.tool==='add'?`<span class="sub">${esc((ADDS.find(a=>a[0]===S.addKind)||['',''])[1])}</span>`:t.k==='zmenu'&&ZTOOLS[S.tool]?`<span class="sub">${ZTOOLS[S.tool]}</span>`:t.k==='xmore'&&XTOOLS[S.tool]?`<span class="sub">${XTOOLS[S.tool]}</span>`:''}</button>`).join('');hlTools()}
 function hlTools(){document.querySelectorAll('.tool').forEach(b=>{const k=b.dataset.tool;b.classList.toggle('on',k===S.tool||(k==='zmenu'&&!!ZTOOLS[S.tool])||(k==='xmore'&&!!XTOOLS[S.tool]))})}
 function menuPop(anchor,title,items,onPick){const pop=openPop(anchor,`<div class="ctx-l">${title}</div><div class="mlist">${items.map(([k,ic,l,d])=>`<button data-k="${k}" class="${S.tool===k?'on':''}"><span class="mi">${ic}</span><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></button>`).join('')}</div>`);pop.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;closePop();onPick(b.dataset.k)}}
 function startZseq(){if(S.tv)setTV(false);setTool('zseq');S.sel=null;setTab('etp');if(innerWidth<=900)document.body.classList.remove('sheet');renderAll();toast('Touche une zone : le ballon y va et les blocs se replacent. Enchaîne les zones pour créer ta séquence.',4500)}
@@ -2109,7 +2150,7 @@ function wire(){
  const sv=$('#pitch');sv.addEventListener('pointerdown',onDown);sv.addEventListener('pointermove',onMove);sv.addEventListener('pointerup',onUp);sv.addEventListener('pointercancel',onUp);
  $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;const k=b.dataset.tool;
   if(k==='zmenu'){menuPop(b,'Zones',[['rect','▭','Rectangle','Glisse pour tracer'],['ell','◯','Rond','Glisse pour tracer'],['free','✎','Zone libre','Dessine le contour au doigt'],['zseq','🎯','Zones du ballon','Touche une zone : le ballon y va, les blocs se replacent']],t=>{if(t==='zseq'){startZseq();return}closePop();if(S.tv)setTV(false);setTool(t);S.sel=null;renderAll()});return}
-  if(k==='xmore'){menuPop(b,'Plus d\'outils',[['link','↔','Liaison','Distance, duo ou marquage entre deux joueurs'],['ink','✏️','Feutre','Dessin libre qui s\'efface tout seul'],['auto','🧠','Réaction auto','Le bloc qui défend coulisse et presse']],t=>{if(t==='auto'){autoReact();return}if(S.tv)setTV(false);setTool(t);S.sel=null;renderAll()});return}
+  if(k==='xmore'){menuPop(b,'Plus d\'outils',[['run','⇢','Outil Course','Glisse depuis n\'importe quel joueur'],['pass','➜','Outil Passe','Glisse depuis le ballon'],['drib','〰','Outil Conduite','Glisse depuis le porteur'],['link','↔','Liaison','Distance, duo ou marquage entre deux joueurs'],['auto','🧠','Réaction auto','Le bloc qui défend coulisse et presse']],t=>{if(t==='auto'){autoReact();return}if(S.tv)setTV(false);setTool(t);S.sel=null;renderAll()});return}
   if(k==='zseq'){closePop();if(S.tv)setTV(false);setTool('zseq');S.sel=null;setTab('etp');if(innerWidth<=900)document.body.classList.remove('sheet');renderAll();toast('Touche une zone : le ballon y va et les blocs se replacent. Enchaîne les zones pour créer ta séquence.',4500);return}if(k==='forms'){openForms(b);return}if(k==='add'){openAdd(b);return}if(k==='auto'){autoReact();return}closePop();if(S.tv)setTV(false);setTool(k);if(S.sel&&k!=='move'){S.sel=null;renderAll()}});
  $('#ctx').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)ctxAction(b.dataset.c)});
  $('#ctx').addEventListener('change',e=>{const t=e.target;const p=ph();if(t.dataset.oe){snapshot();const en=entById(S.sel.id);en[t.dataset.oe]=t.value.trim();clearTok();commit()}if(t.dataset.ze){snapshot();const z=p.steps[S.step].zones.find(z=>z.id===S.sel.id);z.label=t.value.trim();commit()}});
@@ -2207,5 +2248,57 @@ async function init(){
  if(S.mode==='coach'&&!/#r=/.test(h)){setTimeout(()=>{openLib()},30)}
  if(S.mode==='viewer')setTimeout(()=>toast(S.focus?'Projecteur sur toi — appuie sur ▶ Lire':'Choisis « Mon rôle » puis appuie sur ▶ Lire',3800),500);
 }
-init();
+/* ---------------- mode simple : équipes, bulle d'action, guide ---------------- */
+const QUICK_SYS=['4-4-2','4-3-3','4-2-3-1','4-2-2-2','4-1-4-1','3-5-2','5-3-2','3-4-3'];
+function sysOf(team){const p=ph();const n=p.ents.filter(e=>e.k===team).length;if(!n)return null;const f=p.sys&&p.sys[team];return f&&FORMS[f]?f:(n+' joueurs')}
+function clearOpp(){toEdit();snapshot();const p=ph();if(p.sys)delete p.sys.o;const ids=new Set(p.ents.filter(x=>x.k==='o').map(x=>x.id));p.ents=p.ents.filter(x=>!ids.has(x.id));p.steps.forEach(s=>{s.acts=s.acts.filter(a=>!ids.has(a.ent));s.acts.forEach(a=>{if(ids.has(a.tgt))a.tgt=null})});S.sel=null;closePop();commit();toast('Adversaire retiré')}
+function renderTeamBar(){let el=$('#teamBar');if(!el){el=document.createElement('div');el.id='teamBar';$('#stage').insertBefore(el,$('#ctx'));
+  el.onclick=e=>{const b=e.target.closest('[data-team]');if(b)openTeamPop(b,b.dataset.team)}}
+ const p=ph();const hide=S.mode!=='coach'||S.compoView||isImg(p)||document.body.classList.contains('present');el.hidden=hide;if(hide)return;
+ const a=sysOf('p'),o=sysOf('o');
+ el.innerHTML=`<button data-team="p" class="tb-p"><i></i><span><small>Mon équipe</small><b>${a?esc(a):'Placer'}</b></span><em>▾</em></button><button data-team="o" class="tb-o${o?'':' vide'}"><i></i><span><small>Adversaire</small><b>${o?esc(o):'＋ Placer'}</b></span><em>▾</em></button>`}
+function openTeamPop(anchor,team){const cur=ph().sys&&ph().sys[team];const has=ph().ents.some(e=>e.k===team);
+ const pop=openPop(anchor,`<div class="tpop"><div class="ctx-l">${team==='p'?'Mon équipe':'Adversaire'} — choisis son système</div>
+ <div class="fgrid">${QUICK_SYS.filter(f=>FORMS[f]).map(f=>`<button data-qs="${f}" class="${cur===f?'on':''}">${formThumb(f)}<b>${f}</b></button>`).join('')}</div>
+ <div class="ctx-row"><button class="btn sm" data-qs-all="1">Tous les systèmes…</button>${team==='o'&&has?'<button class="btn sm danger" data-qs-clear="1">Retirer l\'adversaire</button>':''}</div>
+ <div class="ctx-hint">Les 11 joueurs se placent d'un coup${team==='o'?', en miroir (ils attaquent vers la gauche)':''}. Ensuite, glisse-les où tu veux.</div></div>`);
+ pop.onclick=e=>{const q=e.target.closest('[data-qs]');if(q){placeFormation(team,q.dataset.qs);toast(`${team==='p'?'Ton équipe':'L\'adversaire'} en ${q.dataset.qs}`);return}
+  if(e.target.closest('[data-qs-all]')){S.formTeam=team;openForms(anchor);return}
+  if(e.target.closest('[data-qs-clear]'))clearOpp()}}
+function renderBub(){let b=$('#actBub');if(!b){b=document.createElement('div');b.id='actBub';$('#stage').appendChild(b);
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.onclick=e=>{const t=e.target.closest('[data-ba]');if(!t)return;const k=t.dataset.ba;
+   if(k==='cancel'){S.pend=null;document.body.classList.remove('pend');renderBub();return}
+   if(k==='del'){ctxAction('delent');return}
+   if(k==='det'){S.showDet=!S.showDet;renderCtx();return}
+   S.pend={type:k,ent:S.sel.id};document.body.classList.add('pend');renderBub();
+   toast(k==='pass'?'Touche le joueur qui reçoit (ou l\'endroit visé)':'Touche l\'endroit où il va — ou glisse pour tracer',3200)}}
+ const edit=S.mode==='coach'||S.proposal;const sel=S.sel;
+ const e=sel&&sel.t==='ent'&&edit&&S.T==null&&!S.compoView&&S.tool==='move'&&!S.playing?entById(sel.id):null;
+ if(!e||!MOVERS.has(e.k)){b.hidden=true;if(S.pend){S.pend=null;document.body.classList.remove('pend')}return}
+ const g=document.querySelector(`#pitch [data-id="${e.id}"]`);if(!g){b.hidden=true;return}
+ const r=g.getBoundingClientRect(),sr=$('#stage').getBoundingClientRect();
+ const P=S.starts[S.step],bl=ballOf(ph());const hasB=bl&&P[bl.id]&&P[e.id]&&dist(P[bl.id],P[e.id])<3.3;
+ if(S.pend){b.innerHTML=`<span class="bb-t">${S.pend.type==='pass'?'Touche le receveur':'Touche la destination'}</span><button data-ba="cancel">Annuler</button>`;b.className='pend'}
+ else{b.className='';b.innerHTML=`<button data-ba="run" class="bb-run"><svg viewBox="0 0 24 24"><path d="M3 19 L17 7" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 2.4" fill="none"/><path d="M13 5h7v7z" fill="currentColor"/></svg>Course</button>`
+  +(hasB?`<button data-ba="pass" class="bb-pass"><svg viewBox="0 0 24 24"><path d="M3 19 L17 7" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M13 5h7v7z" fill="currentColor"/></svg>Passe</button><button data-ba="drib" class="bb-drib"><svg viewBox="0 0 24 24"><path d="M3 19c2-1 1-4 3.5-5s2.5 2 5 0 1-4 4-5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M14 4h6v6z" fill="currentColor"/></svg>Conduite</button>`:'')
+  +`<button data-ba="det" class="bb-det${S.showDet?' on':''}" title="Rôle, projecteur, numéro…"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></svg></button><button data-ba="del" class="bb-del" title="Retirer du terrain"><svg viewBox="0 0 24 24"><path d="M6 7h12M9 7V5h6v2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="1.9" fill="none"/></svg></button>`}
+ b.hidden=false;const bw=b.offsetWidth||220,bh=b.offsetHeight||48;
+ let x=r.left-sr.left+r.width/2-bw/2,y=r.top-sr.top-bh-10;if(y<4)y=r.bottom-sr.top+10;
+ x=Math.max(6,Math.min(sr.width-bw-6,x));b.style.left=x+'px';b.style.top=y+'px'}
+function renderGuide(){const t=$('#tabEtp');if(!t||$('#paGuide'))return;let off=false;try{off=localStorage.getItem('pa_guide_off')==='1'}catch(e){}
+ const d=document.createElement('div');d.id='paGuide';d.hidden=off;
+ d.innerHTML=`<div class="pg-h"><b>Comment ça marche</b><button id="pgX" title="Masquer">✕</button></div>
+ <ol><li><b>Place les équipes</b> avec les boutons <i>Mon équipe</i> et <i>Adversaire</i> en haut du terrain.</li>
+ <li><b>Touche un joueur</b>, choisis <i>Course</i>, <i>Passe</i> ou <i>Conduite</i>, puis touche où il va. Glisse un joueur pour le déplacer.</li>
+ <li><b>＋ Étape</b> en bas pour la suite du mouvement, puis <b>▶ Lire</b>.</li></ol>`;
+ t.insertBefore(d,t.firstChild);d.querySelector('#pgX').onclick=()=>{d.hidden=true;try{localStorage.setItem('pa_guide_off','1')}catch(e){}}}
+(function(){const _ra=renderAll;renderAll=function(){_ra();renderTeamBar();renderBub()};
+ const _rc=renderCtx;renderCtx=function(){_rc();const sel=S.sel;const id=sel&&sel.t==='ent'?sel.id:null;if(id!==S._detId){S._detId=id;S.showDet=false}
+  const e=id&&!S.compoView?entById(id):null;if(e&&MOVERS.has(e.k)&&!S.showDet)$('#ctx').hidden=true;renderBub()};
+ const _rb=renderBoard;renderBoard=function(){_rb();if(drag&&drag.type!=='tap'){const b=$('#actBub');if(b&&!S.pend)b.hidden=true}};
+ const _cm=commit;commit=function(){_cm.apply(this,arguments);renderTeamBar()};
+ addEventListener('resize',()=>setTimeout(renderBub,60))})();
+
+init();renderGuide();renderTeamBar();
 </script></body></html>
