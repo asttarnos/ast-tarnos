@@ -918,9 +918,9 @@ var App={
   demarrer:async function(){
     $("porte-logo").src=LOGO;$("hd-logo").src=LOGO;
     var num=null,nom=null;try{num=localStorage.getItem("ast_joueur_num");nom=localStorage.getItem("ast_joueur_nom")}catch(e){}
-    if(num==null||!nom||(!DEMO&&!Auth.lire())){$("porte-txt").textContent="Connecte-toi une première fois dans l'appli actuelle : tu arriveras ensuite directement ici, sans retaper ton code.";$("porte-lien").classList.remove("hidden");return}
+    if(num==null||!nom){$("porte-txt").textContent="Connecte-toi une première fois dans l'appli actuelle : tu arriveras ensuite directement ici, sans retaper ton code.";$("porte-lien").classList.remove("hidden");return}
     MOI.num=parseInt(num,10);MOI.nom=nom;
-    try{await chargerSaison()}catch(e){$("porte-txt").textContent="Impossible de charger la saison. Vérifie ta connexion et réessaie.";return}
+    try{await chargerSaison()}catch(e){var ferme=/HTTP 40[13]/.test(String(e&&e.message));$("porte-txt").textContent=ferme?"Reconnecte-toi une fois dans l'appli actuelle, puis reviens ici.":"Impossible de charger la saison. Vérifie ta connexion et réessaie.";if(ferme)$("porte-lien").classList.remove("hidden");return}
     try{var n=JSON.parse(localStorage.getItem("ast_v2_nav")||"null");if(n&&n.tab)ETAT=Object.assign(ETAT,n,{sous:{}})}catch(e){}
     $("hd-nom").textContent=MOI.nom;$("porte").classList.add("hidden");$("app").classList.remove("hidden");
     aller(ETAT.tab,ETAT.rub[ETAT.tab]);
