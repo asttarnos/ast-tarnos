@@ -851,7 +851,7 @@ async function dispoSemaine(lundi){var sem=semaineISO(lundi),par={};(await coll(
 function etatSeance(r){if(!r)return["À préparer","wh"];if(r.valide)return["Appel fait","ok"];if(r.theme||(r.blocs||[]).length)return["Prête","bl"];return["À préparer","wh"]}
 
 /* ---------- AUJOURD'HUI ---------- */
-ECRANS.semaine=async function(){var lun=lundiDe(),R=await Promise.all([seancesEnr(true),dispoSemaine(lun),confirmations()]),SE=R[0],DS=R[1],CF=R[2],cr=creneauxSemaine(lun),p=prochainMatch(),maint=new Date(),auj=minuit(maint);
+async function donneesSemaine(){var lun=lundiDe(),R=await Promise.all([seancesEnr(true),dispoSemaine(lun),confirmations()]),SE=R[0],DS=R[1],CF=R[2],cr=creneauxSemaine(lun),p=prochainMatch(),maint=new Date(),auj=minuit(maint);
   var v=convo(),grpOk=p&&v.c.adv&&memeClub(v.c.adv,p.c.adversaire)&&ecartJours(dateFr(v.c.date)||p.d)>=0,co=fmCompo(),FM=S.FEUILLE_MATCH||{},todo=[];
   // séances
   cr.forEach(function(o){var r=SE[o.id],e=ecartJours(o.d),dis=DS[o.sc.k]||{},nOk=Object.keys(dis).filter(function(n){return dis[n].reponse==="dispo"}).length;
@@ -870,30 +870,8 @@ ECRANS.semaine=async function(){var lun=lundiDe(),R=await Promise.all([seancesEn
   todo.sort(function(a,b){return(b.u?1:0)-(a.u?1:0)});
   var X=await Promise.all([blessures(),formes(),jetons().catch(function(){return{}})]),BL=X[0].filter(function(z){return z._d&&z._d>Date.now()-21*864e5}),F=X[1],T=X[2],J=joueurs(),nT=J.filter(function(x){return T[String(x.num)]}).length;
   var der=matchsTries()[0],C=classementTrie(),rg=-1;C.forEach(function(e,i){if(rg<0&&estNous(e))rg=i});
-  var tag=function(ok,txt,no){return'<span class="tg '+(ok?"ok":no||"wh")+'">'+(ok?"✓ ":"")+txt+'</span>'};
-  var ligne=function(lab,go,droite){return'<div class="hl" onclick="'+go+'"><span>'+lab+'</span>'+(droite||"")+'<i>›</i></div>'};
-  var carte=function(id,titreC,etat,lignes,coul){return'<div class="hc"><div class="hh" style="background:'+coul+'" onclick="allerPole(\''+id+'\')">'+(ICO[id]||"").replace('class="ic"','class="hi"')+'<div><b>'+titreC+'</b><span>'+etat+'</span></div><i>›</i></div><div class="hb">'+lignes+'</div></div>'};
-  var maint2=new Date(),h='<div class="titre"><h1>'+(maint2.getHours()<12?"Bonjour":"Bonsoir")+' coach</h1><span>'+E(JOURS[maint2.getDay()]+" "+maint2.getDate()+" "+MOIS_C[maint2.getMonth()])+'</span></div>';
-  // l'urgent
-  h+=(todo.length?'<div class="hurg">'+todo.slice(0,3).map(function(t,i){return'<div class="afaire'+(i===0&&t.u?" urg":"")+'" onclick="'+t.go+'"><span class="pic">'+t.ic+'</span><div class="g"><b>'+E(t.t)+'</b><span>'+E(t.s)+'</span></div><span style="font:800 20px var(--D)">›</span></div>'}).join("")+'</div>':'<div class="afaire" style="cursor:default"><span class="pic">👌</span><div class="g"><b>Rien d\'urgent</b><span>Tout est à jour pour l\'instant.</span></div></div>');
-  // séances
-  var prochS=cr.filter(function(o){return ecartJours(o.d)>=0})[0],sem=cr.map(function(o){var r=SE[o.id],st=etatSeance(r);return'<span class="tg '+st[1]+'">'+E(JN[o.d.getDay()])+' : '+st[0].toLowerCase()+'</span>'}).join(" ");
-  var aPasValide=cr.filter(function(o){return ecartJours(o.d)<=0&&!(SE[o.id]&&SE[o.id].valide)}).length;
-  var cS=carte("seances","Séances",cr.length+" cette semaine",'<div class="hsem">'+sem+'</div>'+
-    ligne("Préparer "+(prochS?"la séance de "+JOURL[prochS.d.getDay()]:"une séance"),prochS?"editerSeance('"+prochS.id+"')":"aller('sem-edit')",prochS?tag(SE[prochS.id]&&(SE[prochS.id].theme||(SE[prochS.id].blocs||[]).length),SE[prochS.id]&&SE[prochS.id].theme?"prête":"à faire"):"")+
-    ligne("Faire l'appel","aller('sem-appel')",aPasValide?tag(false,aPasValide+" à valider","wa"):tag(true,"à jour"))+ligne("Planning des séances","aller('sem-plan')")+ligne("Séances passées","aller('sem-histo')")+ligne("Exercices & bibliothèque","ancien('constructeur')",'<span class="k">↗</span>'),"linear-gradient(115deg,#0f766e,#14b8a6)");
-  // match
-  var e=p?ecartJours(p.d):null,cM=carte("match","Match",p?(e===0?"Aujourd'hui":"J-"+e)+" · "+E(p.c.adversaire):"Pas de match prévu",
-    (p?ligne("Le groupe et la convocation","aller('groupe')",tag(grpOk,grpOk?"publié":"à faire"))+ligne("Composition","aller('compos')",tag(!!co&&co.c.publiee,co?(co.c.publiee?"montrée":"prête"):"à faire",co?"bl":"wh"))+ligne("Feuille de match","aller('feuille-match')",tag(!!(FM.consignesOff||FM.consignesDef),FM.consignesOff||FM.consignesDef?"écrite":"à faire"))+ligne("Adversaire","aller('adversaires')")+ligne("Dossier d'avant-match","aller('studio')")+ligne(e===0?"Lancer le mode match":"Mode match / saisir un résultat","aller('bord')"):"")+
-    ligne("Résultats et classement","aller('matchs')",der?'<span class="tg '+(der.m.res==="V"?"ok":der.m.res==="D"?"ko":"wh")+'">'+E(der.m.ast)+"–"+E(der.m.adv)+'</span>':"")+ligne("La saison en chiffres","aller('stats')",rg>=0?'<span class="k">'+(rg+1)+'e</span>':""),"linear-gradient(115deg,#0b2a8f,#2f7bff)");
-  // joueurs
-  var mF=F.moy,cJ=carte("joueurs","Joueurs",J.length+" joueurs · "+BL.length+" blessé"+(BL.length>1?"s":""),
-    ligne("Effectif et fiches","aller('effectif')")+ligne("Forme du groupe","aller('forme-coach')",mF!=null?'<span class="tg '+(mF>=7?"ok":mF>=5.5?"wa":"ko")+'">'+virg(mF.toFixed(1))+'/10</span>':'<span class="k">pas de réponse</span>')+ligne("Santé et blessures","aller('medical')",BL.length?tag(false,BL.length+" en cours","ko"):tag(true,"RAS"))+ligne("Bilans de mi-saison","aller('effectif')"),"linear-gradient(115deg,#9a3412,#f97316)");
-  // club
-  var cC=carte("club","Club",nT+" / "+J.length+" reçoivent les notifications",
-    ligne("Vestiaire (messages)","aller('vestiaire')")+ligne("Rappels et notifications","aller('rappels')",'<span class="tg '+(nT>=J.length*.8?"ok":"wa")+'">'+nT+'/'+J.length+'</span>')+ligne("Documents aux joueurs","aller('docs')")+ligne("Vidéothèque","aller('analyse')")+ligne("Actualités","aller('actus')"),"linear-gradient(115deg,#4c1d95,#8b5cf6)");
-  h+='<div class="hgrille">'+cS+cM+cJ+cC+'</div>';
-  return h};
+  var prochS=cr.filter(function(o){return ecartJours(o.d)>=0})[0],aPasValide=cr.filter(function(o){return ecartJours(o.d)<=0&&!(SE[o.id]&&SE[o.id].valide)}).length;
+  return{todo:todo,cr:cr,SE:SE,DS:DS,p:p,grpOk:grpOk,co:co,FM:FM,BL:BL,F:F,nT:nT,J:J,der:der,rg:rg,prochS:prochS,aPasValide:aPasValide,v:v,CF:CF}};
 
 /* ---------- SÉANCES : planning ---------- */
 window.editerSeance=function(id){SEd=null;ETAT.sous.seid=id;aller("sem-edit",true)};
@@ -1010,6 +988,98 @@ window.lvEntree=function(num,v){var j=lvJ(num);j.entree=v===""?null:Math.max(0,M
 
 /* l'entrée de l'appli : Aujourd'hui */
 (function(){try{var n=JSON.parse(localStorage.getItem("ast_cb_nav")||"null");if(n&&!natif(n.ecran))localStorage.removeItem("ast_cb_nav")}catch(e){}})();
+
+/* ============ Navigation simple : Accueil → rubrique → écran, avec « ← Accueil » partout ============ */
+(function(){var st=document.createElement("style");st.textContent=[
+"#poles,#barre .l2{display:none!important}body{padding-bottom:0!important}",
+"#nav-ret{display:flex;gap:8px;align-items:center;margin-left:auto;margin-right:8px}",
+"#nav-ret~.droite{margin-left:0!important}",
+"#nav-ret button{border:0;cursor:pointer;font:800 13.5px var(--T);text-transform:uppercase;letter-spacing:.03em;padding:11px 16px;clip-path:var(--pente);background:var(--bleu);color:#fff;white-space:nowrap}",
+"#nav-ret button.l{background:var(--doux);color:var(--bleu)}",
+"@media (max-width:860px){#barre .l1{flex-wrap:nowrap!important}#nav-ret button{padding:10px 12px;font-size:12px}#barre .club span{display:none}#barre .club b{font-size:15px}}",
+".acc4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:700px){.acc4{grid-template-columns:1fr}}",
+".tuile{border-radius:24px;padding:22px 22px 20px;color:#fff;cursor:pointer;min-height:190px;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(11,20,48,.16);transition:transform .12s}.tuile:active{transform:scale(.98)}",
+".tuile .ti{width:44px;height:44px}.tuile h2{margin:14px 0 4px;font:800 32px/1 var(--D);text-transform:uppercase}.tuile .st{font:600 14.5px/1.45 var(--T);opacity:.95}.tuile .go{position:absolute;right:20px;top:18px;font:800 30px var(--D)}",
+".tuile .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:14px}.tuile .chips span{background:rgba(255,255,255,.2);border-radius:8px;padding:4px 9px;font:800 12px var(--T)}",
+".smenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}",
+".sm{background:#fff;border-radius:18px;box-shadow:var(--ombre);padding:18px;cursor:pointer;display:flex;gap:14px;align-items:flex-start;transition:transform .12s}.sm:active{transform:scale(.98)}.sm .e{font-size:28px;line-height:1;flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--doux)}.sm .g{flex:1;min-width:0}.sm .g b{display:block;font:800 17px var(--T)}.sm .g .d2{display:block;font:600 13px/1.4 var(--T);color:var(--mute)}.sm .tg{margin-top:8px}",
+".sm.gros{grid-column:1/-1;background:linear-gradient(115deg,#0b2a8f,var(--bleu) 55%,var(--bleu2));color:#fff}.sm.gros .g .d2{color:rgba(255,255,255,.85)}.sm.gros .e{background:rgba(255,255,255,.16)}",
+".autres{margin-top:22px}.autres summary{cursor:pointer;font:800 13px var(--T);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:8px 0}.autres .al{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}"
+].join("\n");document.head.appendChild(st)})();
+
+/* le dossier d'avant-match : le vrai, celui aux 10 parties */
+delete ECRANS.studio;
+
+var RUB={seances:{t:"Séances",c:"linear-gradient(135deg,#0f766e,#14b8a6)",m:"m-seances"},match:{t:"Match",c:"linear-gradient(135deg,#0b2a8f,#2f7bff)",m:"m-match"},joueurs:{t:"Joueurs",c:"linear-gradient(135deg,#9a3412,#f97316)",m:"m-joueurs"},club:{t:"Club",c:"linear-gradient(135deg,#4c1d95,#8b5cf6)",m:"m-club"}};
+(function(){POLES.forEach(function(p){if(RUB[p.id])p.s.unshift([RUB[p.id].t,RUB[p.id].m,0])})})();
+allerPole=function(id){aller(id==="accueil"?"semaine":RUB[id].m)};
+dessinerBarre=function(){var p=poleDe(ETAT.ecran),r=RUB[p.id],estMenu=r&&r.m===ETAT.ecran,acc=ETAT.ecran==="semaine";
+  var z=$("nav-ret");if(!z){z=document.createElement("div");z.id="nav-ret";var d=document.querySelector("#barre .droite");d.parentNode.insertBefore(z,d)}
+  z.innerHTML=acc?"":(r&&!estMenu?'<button class="l" onclick="aller(\''+r.m+'\')">‹ '+r.t+'</button>':"")+'<button onclick="aller(\'semaine\')">← Accueil</button>'};
+
+/* ---------- ACCUEIL ---------- */
+ECRANS.semaine=async function(){var D=await donneesSemaine(),p=D.p,maint=new Date();
+  var h='<div class="titre"><h1>'+(maint.getHours()<12?"Bonjour":"Bonsoir")+' coach</h1><span>'+E(JOURS[maint.getDay()]+" "+maint.getDate()+" "+MOIS_C[maint.getMonth()])+'</span></div>';
+  if(D.todo.length){var t=D.todo[0];h+='<div class="afaire urg" onclick="'+t.go+'"><span class="pic">'+t.ic+'</span><div class="g"><b>'+E(t.t)+'</b><span>'+E(t.s)+(D.todo.length>1?" · et "+(D.todo.length-1)+" autre"+(D.todo.length>2?"s":"")+" chose"+(D.todo.length>2?"s":"")+" à faire":"")+'</span></div><span style="font:800 20px var(--D)">›</span></div>'}
+  var sem=D.cr.map(function(o){var r=D.SE[o.id],st=etatSeance(r);return JN[o.d.getDay()]+" : "+st[0].toLowerCase()});
+  var e=p?ecartJours(p.d):null,mF=D.F.moy;
+  var tuile=function(id,lignes,chips){var r=RUB[id];return'<div class="tuile" style="background:'+r.c+'" onclick="aller(\''+r.m+'\')">'+(ICO[id]||"").replace('class="ic"','class="ti"')+'<span class="go">›</span><h2>'+r.t+'</h2><div class="st">'+lignes+'</div>'+(chips&&chips.length?'<div class="chips">'+chips.map(function(c){return"<span>"+E(c)+"</span>"}).join("")+'</div>':"")+'</div>'};
+  h+='<div class="acc4" style="margin-top:16px">'+
+    tuile("seances",D.prochS?"Prochaine : "+E(JOURL[D.prochS.d.getDay()]+" "+hHeure(D.prochS.d)):"Pas de séance prévue",sem.concat(D.aPasValide?[D.aPasValide+" appel"+(D.aPasValide>1?"s":"")+" à valider"]:[]))+
+    tuile("match",p?(e===0?"Aujourd'hui":"J-"+e)+" · "+E(p.c.adversaire)+"<br>"+E(hJour(p.d)+" · "+(p.c.lieu==="E"?"extérieur":"domicile")):"Pas de match prévu",p?[(D.grpOk?"✓ ":"")+"Groupe",(D.co?"✓ ":"")+"Compo",((D.FM.consignesOff||D.FM.consignesDef)?"✓ ":"")+"Plan"]:[])+
+    tuile("joueurs",D.J.length+" joueurs<br>"+D.BL.length+" blessé"+(D.BL.length>1?"s":"")+(mF!=null?" · forme "+virg(mF.toFixed(1))+"/10":""),[])+
+    tuile("club","Messages, rappels, documents, vidéos",[D.nT+"/"+D.J.length+" notifications"])+'</div>';
+  return h};
+
+/* ---------- les menus de chaque rubrique ---------- */
+function carteMenu(e,titreM,desc,go,tg,gros){return'<div class="sm'+(gros?" gros":"")+'" onclick="'+go+'"><span class="e">'+e+'</span><div class="g"><b>'+titreM+'</b><span class="d2">'+desc+'</span>'+(tg||"")+'</div></div>'}
+function autresOutils(id){var p=POLES.filter(function(x){return x.id===id})[0],L=p.s.filter(function(x){return x[2]&&!natif(x[1])});return L.length?'<details class="autres"><summary>Autres outils (ancienne présentation) ▾</summary><div class="al">'+L.map(function(x){return'<button class="puce" onclick="aller(\''+x[1]+'\')">'+E(x[0])+' ↗</button>'}).join("")+'</div></details>':""}
+function tgS(ok,txt,c){return'<div><span class="tg '+(ok?"ok":c||"wh")+'">'+(ok?"✓ ":"")+txt+'</span></div>'}
+ECRANS["m-seances"]=async function(){var D=await donneesSemaine(),o=D.prochS,r=o?D.SE[o.id]:null,prete=r&&(r.theme||(r.blocs||[]).length);
+  var h=titre("Séances","Préparer, faire l'appel, valider.");
+  h+='<div class="smenu">'+(o?carteMenu("📋",(prete?"La séance de ":"Préparer la séance de ")+JOURL[o.d.getDay()],E(hHeure(o.d))+(r&&r.theme?" · "+E(r.theme):" · pas encore préparée"),"editerSeance('"+o.id+"')",tgS(prete,prete?"prête":"à préparer"),true):"")+
+    carteMenu("✅","Faire l'appel","Présent, absent, blessé, puis tu valides : les présences se mettent à jour.","aller('sem-appel')",D.aPasValide?tgS(false,D.aPasValide+" à valider","wa"):tgS(true,"à jour"))+
+    carteMenu("🗓","Planning des séances","Cette semaine et les deux suivantes.","aller('sem-plan')")+
+    carteMenu("➕","Créer une séance en plus","Une séance hors du mardi et du jeudi.","editerSeance('nouvelle')")+
+    carteMenu("📚","Séances passées","L'historique, avec les présents.","aller('sem-histo')")+
+    carteMenu("👀","Qui vient cette semaine","Les réponses des joueurs pour chaque séance.","aller('seances')")+
+    carteMenu("🧠","Exercices et bibliothèque","Tes exercices dessinés (ancienne présentation).","ancien('constructeur')")+
+    '</div>'+autresOutils("seances");return h};
+ECRANS["m-match"]=async function(){var D=await donneesSemaine(),p=D.p,e=p?ecartJours(p.d):null,co=D.co,FM=D.FM,joue=p&&(S.MATCHS||[]).some(function(m){return m.date===p.c.date&&memeClub(m.adversaire,p.c.adversaire)});
+  var h=titre("Match",p?"Prochain : "+E(p.c.adversaire)+" · "+(e===0?"aujourd'hui":"J-"+e):"Pas de match prévu")+(p?bandeauMatch(leMatch()):"");
+  var tous=D.v.A.concat(D.v.B),att=D.grpOk?tous.filter(function(n){return!repDe(D.CF,n)}).length:0;
+  h+='<div class="k" style="margin:4px 0 10px">Avant le match</div><div class="smenu">'+
+    carteMenu("👥","1 · Le groupe et la convocation","Dispos, équipe A ou B, séances, rendez-vous.","aller('groupe')",tgS(D.grpOk,D.grpOk?"publiée":"à faire"))+
+    carteMenu("📣","2 · Les confirmations","Qui a confirmé, qui manque, relances.","aller('convos')",D.grpOk?(att?tgS(false,att+" sans réponse","wa"):tgS(true,"tout le monde")):"")+
+    carteMenu("🔎","3 · L'adversaire","Classement, nos matchs contre eux, ta fiche.","aller('adversaires')")+
+    carteMenu("🧩","4 · La composition","Le onze et les remplaçants sur le terrain.","aller('compos')",tgS(co&&co.c.publiee,co?(co.c.publiee?"montrée aux joueurs":"prête"):"à faire",co?"bl":"wh"))+
+    carteMenu("📂","5 · Le dossier d'avant-match","Ton dossier complet en 10 parties, la présentation, l'envoi aux joueurs en 4 étapes.","ancien('studio')",'<div><span class="tg ye">Ton dossier complet ↗</span></div>')+
+    carteMenu("🧾","6 · La feuille de match","Plan avec et sans ballon, missions, coups de pied arrêtés.","aller('feuille-match')",tgS(!!(FM.consignesOff||FM.consignesDef),(FM.consignesOff||FM.consignesDef)?"écrite":"à faire"))+'</div>';
+  h+='<div class="k" style="margin:20px 0 10px">Le jour du match et après</div><div class="smenu">'+
+    carteMenu("⏱",e===0&&!joue?"Lancer le mode match":"Mode match","Au bord du terrain, ou saisir un match déjà joué.","aller('bord')",e===0&&!joue?tgS(false,"c'est aujourd'hui","ye"):"")+
+    carteMenu("⚽","Résultats","Scores, notes et homme du match.","aller('matchs')",D.der?'<div><span class="tg '+(D.der.m.res==="V"?"ok":D.der.m.res==="D"?"ko":"wh")+'">Dernier : '+E(D.der.m.ast)+"–"+E(D.der.m.adv)+'</span></div>':"")+
+    carteMenu("🏆","Classement","Le classement de la poule.","aller('classement')",D.rg>=0?'<div><span class="tg bl">'+(D.rg+1)+'e</span></div>':"")+
+    carteMenu("📊","La saison en chiffres","Temps de jeu A et B, titulaires, remplaçants.","aller('stats')")+
+    carteMenu("🎬","Retours vidéo","Tes analyses vidéo (ancienne présentation).","ancien('rapports')")+'</div>'+autresOutils("match");return h};
+ECRANS["m-joueurs"]=async function(){var D=await donneesSemaine(),mF=D.F.moy;
+  var h=titre("Joueurs",D.J.length+" joueurs");
+  h+='<div class="smenu">'+carteMenu("🧑‍🤝‍🧑","Effectif et fiches","La fiche de chaque joueur, ses chiffres, son bilan.","aller('effectif')")+
+    carteMenu("💪","Forme du groupe","Les réponses de la semaine, du plus bas au plus haut.","aller('forme-coach')",mF!=null?'<div><span class="tg '+(mF>=7?"ok":mF>=5.5?"wa":"ko")+'">'+virg(mF.toFixed(1))+'/10</span></div>':"")+
+    carteMenu("🩹","Santé et blessures","Ce que les joueurs ont déclaré.","aller('medical')",D.BL.length?tgS(false,D.BL.length+" en cours","ko"):tgS(true,"RAS"))+
+    carteMenu("⏱","Temps de jeu","Qui joue combien, en A et en B.","aller('stats')")+
+    carteMenu("🖨","Bilans de mi-saison","Un PDF par joueur, ou tous d'un coup.","imprimerBilan('tous')")+
+    carteMenu("🎯","Suivi individuel","Objectifs et entretiens (ancienne présentation).","ancien('suivi-objectifs')")+'</div>'+autresOutils("joueurs");return h};
+ECRANS["m-club"]=async function(){var D=await donneesSemaine();
+  var h=titre("Club","Parler au groupe, partager, prévenir.");
+  h+='<div class="smenu">'+carteMenu("💬","Vestiaire","Le groupe de discussion de l'équipe.","aller('vestiaire')")+
+    carteMenu("🔔","Rappels et notifications","Rappels automatiques, envoyer une notification.","aller('rappels')",'<div><span class="tg '+(D.nT>=D.J.length*.8?"ok":"wa")+'">'+D.nT+'/'+D.J.length+' joueurs</span></div>')+
+    carteMenu("📄","Documents aux joueurs","Une photo ou un PDF, envoyé en un geste.","aller('docs')")+
+    carteMenu("🎥","Vidéothèque","Les vidéos et les clips des joueurs.","aller('analyse')")+
+    carteMenu("📰","Actualités","Les infos publiées sur l'accueil des joueurs.","aller('actus')")+
+    carteMenu("🏟","L'espace club","Staff, réunions, partenaires (ancienne présentation).","ancien('club-hub')")+'</div>'+autresOutils("club");return h};
+
+/* l'appli s'ouvre toujours sur l'accueil */
+(function(){try{localStorage.removeItem("ast_cb_nav")}catch(e){}})();
 
 if("serviceWorker"in navigator&&location.protocol==="https:")window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});
 </script>
