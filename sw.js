@@ -18,7 +18,7 @@ try{
     if(payload && payload.notification) return;
     var d=(payload&&payload.data)||{};
     self.registration.showNotification(d.titre||'AST Tarnos',{
-      body:d.corps||'', icon:'./icon-192.png', badge:'./icon-192.png',
+      body:d.corps||'', icon:'./joueur-192.png', badge:'./joueur-192.png',
       tag:d.tag||undefined, data:{lien:d.lien||'./JOUEUR.html'}
     });
   });
@@ -42,7 +42,7 @@ const URLS_TO_CACHE = [
   './JOUEUR.html',
   './manifest.json',
   './manifest-coach.json',
-  './icon-192.png', './icon-512.png', './coach-192.png'
+  './joueur-192.png', './icon-512.png', './coach-192.png'
 ];
 
 self.addEventListener('install', function(event) {

@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AST Joueur">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="joueur-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
 <script>try{if(localStorage.getItem("ast-theme")==="sombre")document.documentElement.classList.add("sombre")}catch(e){}</script>
@@ -793,7 +793,7 @@ function docLu(id){try{return localStorage.getItem("ast_doc_lu_"+id)==="1"}catch
 
 /* --- Accueil --- */
 ECRANS.hub=async function(){
-  var p=prochainMatch(),c=S.CONVOS||{},tous=(c.a||[]).concat(c.b||[]),conv=c.adv&&tous.some(function(n){return memeJoueur(n,MOI.nom)}),ph=await maPhoto(),F=bFormeEq(),h="";
+  var p=prochainMatch(),c=convoActuelle(),tous=(c.a||[]).concat(c.b||[]),conv=c.adv&&tous.some(function(n){return memeJoueur(n,MOI.nom)}),ph=await maPhoto(),F=bFormeEq(),h="";
   var D=await bDocs(),nv=D.filter(function(x){return!docLu(x.id)}).length;
   if(nv)h+='<div class="b-c" style="background:#ffd21f;cursor:pointer;padding:12px 16px" onclick="aller(\'docs\')"><b class="b-d" style="font-size:15px;text-transform:uppercase">📄 '+nv+' nouveau'+(nv>1?"x":"")+' document'+(nv>1?"s":"")+' du coach</b><span style="float:right;font:800 12px var(--corps)">VOIR →</span></div>';
   if(p){var e=ecartJours(p.d);h+='<div class="b-hero" style="min-height:206px;cursor:pointer" onclick="aller(\'match\',\'prochain\')">'+(ph?'<div class="b-ph" style="background-image:url('+ph+')"></div>':"")+'<div style="padding:16px 18px"><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="b-tg b-gl">Prochain match</span><span class="b-tg b-ye">'+E(JOURS[p.d.getDay()]+" "+bHeure(p.d))+'</span></div>'+
@@ -819,7 +819,7 @@ ECRANS.hub=async function(){
 function virgule(x){return String(Math.round(x*10)/10).replace(".",",")}
 
 /* --- Le prochain match --- */
-ECRANS.prochain=async function(){var c=S.CONVOS||{},FM=S.FEUILLE_MATCH||{},p=prochainMatch();if(!c.adv&&!p)return'<div class="b-c"><div class="vide">Pas de match prévu pour l\'instant.</div></div>';
+ECRANS.prochain=async function(){var c=convoActuelle(),FM=S.FEUILLE_MATCH||{},p=prochainMatch();if(!c.adv&&!p)return'<div class="b-c"><div class="vide">Pas de match prévu pour l\'instant.</div></div>';
   var adv=c.adv||p.c.adversaire,d=(c.date&&dateFr(c.date))||(p&&p.d),R=rang(),F=bFormeEq(),dom=c.lieu?!/ext/i.test(c.lieu):!(p&&p.c.lieu==="E"),tous=(c.a||[]).concat(c.b||[]),moi=c.adv&&tous.some(function(n){return memeJoueur(n,MOI.nom)}),cle=(c.date||"")+"|"+(c.adv||""),rep=null;
   if(moi)try{(await liste("confirmations_convocation")).forEach(function(x){if(x.joueurNum===MOI.num&&x.matchKey===cle)rep=x.reponse})}catch(e){}
   var nous='<div style="text-align:center"><span class="b-bla" style="width:58px;height:58px"><img src="'+LOGO+'"></span><div class="b-d" style="font-size:14px;text-transform:uppercase;margin-top:6px">'+E(nomClub())+'</div><div style="font:700 11px var(--corps);opacity:.8">'+(R?R.r+"e · ":"")+F.join("")+'</div></div>',eux='<div style="text-align:center"><span class="b-bla" style="width:58px;height:58px">'+E(initiales(adv))+'</span><div class="b-d" style="font-size:14px;text-transform:uppercase;margin-top:6px;max-width:110px">'+E(adv)+'</div></div>';
@@ -879,6 +879,7 @@ window.ouvrirDoc=async function(id){var L=await bDocs(),d=L.filter(function(x){r
 
 /* ---- compo publiée, ma consigne, fiche adversaire ---- */
 function memeClubJ(a,b){var n=function(s){var st=["fc","es","us","sa","as","ac","sc","st","js","so","cs","ca","sport","club","de","du","la","le","les","et","stade","olympique","football"];return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").split(/\s+/).filter(function(m){return m&&st.indexOf(m)<0})},x=n(a),y=n(b);if(!x.length||!y.length)return false;if(x.join(" ")===y.join(" "))return true;return x.some(function(m){return m.length>=4&&y.indexOf(m)>=0})}
+function convoActuelle(){var c=S.CONVOS||{},d=dateFr(c.date);if(c.adv&&d&&ecartJours(d)<0)return{};return c}
 function compoPubliee(FM){var L=S.COMPOSITIONS||[],c=FM.compoIdx!=null?L[FM.compoIdx]:null;return c&&c.publiee&&Array.isArray(c.slots)?JSON.parse(JSON.stringify(c)):null}
 function maConsigne(FM){var CI=FM.consignesIndiv||{},c=FM.compoIdx!=null?(S.COMPOSITIONS||[])[FM.compoIdx]:null,v=null;if(c&&c.slots)c.slots.forEach(function(s,i){if(v==null&&s.nom&&(String(s.num)===String(MOI.num)||memeJoueur(s.nom,MOI.nom))&&CI[i]!=null)v=CI[i]});if(v==null)v=CI[MOI.nom];return Array.isArray(v)?v.join("\n"):(v||"")}
 function blocCompo(FM){var c=compoPubliee(FM);if(!c)return"";var k0=0;c.slots.forEach(function(sl){if(!sl.bench){if(sl.x==null||sl.y==null){sl.x=50;sl.y=10+k0*8}k0++}});var T=c.slots.filter(function(s){return!s.bench}),B=c.slots.filter(function(s){return s.bench&&s.nom}),moi=function(s){return s.nom&&(String(s.num)===String(MOI.num)||memeJoueur(s.nom,MOI.nom))},court=function(n){var p=String(n||"").split(/\s+/),f=p.length>1?p.slice(1).join(" "):n;return f.charAt(0)+f.slice(1).toLowerCase()};
@@ -937,7 +938,7 @@ window.covoit=async function(type){var c=S.CONVOS||{},cle=(c.date||"")+"|"+(c.ad
   try{if(type==="aucun"){await fb(id,{method:"DELETE"})}else if(type==="conduit"){var pl=parseInt($("cv-pl").value,10)||3,dep=($("cv-dep").value||"").trim();await ecrire(id,{matchKey:cle,num:MOI.num,nom:MOI.nom,type:"conduit",places:pl,depart:dep,date:new Date().toISOString()},"PATCH")}else{await ecrire(id,{matchKey:cle,num:MOI.num,nom:MOI.nom,type:"cherche",avec:type==="cherche"?"":String(type),date:new Date().toISOString()},"PATCH")}
     COV=null;toast(type==="aucun"?"C'est noté":"C'est noté, merci");rendre()}catch(e){toast("Pas enregistré : vérifie ta connexion")}};
 window.covForm=function(){window._covForm=true;rendre()};
-async function blocCovoit(c,p){var dom=c.lieu?!/ext/i.test(c.lieu):!(p&&p.c.lieu==="E");if(dom||!c.adv)return"";var tous=(c.a||[]).concat(c.b||[]);if(!tous.some(function(n){return memeJoueur(n,MOI.nom)}))return"";
+async function blocCovoit(c,p){var dom=c.lieu?!/ext/i.test(c.lieu):!(p&&p.c.lieu==="E");if(dom||!c.adv)return"";var dv=dateFr(c.date);if(dv&&ecartJours(dv)<0)return"";var tous=(c.a||[]).concat(c.b||[]);if(!tous.some(function(n){return memeJoueur(n,MOI.nom)}))return"";
   var cle=(c.date||"")+"|"+(c.adv||"");if(!COV)COV=await liste("covoit");var L=COV.filter(function(x){return x.matchKey===cle}),moi=L.filter(function(x){return String(x.num)===String(MOI.num)})[0],dr=L.filter(function(x){return x.type==="conduit"});
   var pass=function(d){return L.filter(function(x){return String(x.avec)===String(d.num)})};
   var h='<div class="b-c"><div class="b-t"><b>Covoiturage</b><span class="b-tg b-gl">Match à l\'extérieur</span></div>';
