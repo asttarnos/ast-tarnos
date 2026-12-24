@@ -36,18 +36,13 @@ self.addEventListener('notificationclick', function(event){
   }));
 });
 
-const CACHE_NAME = 'ast-tarnos-v340';
+const CACHE_NAME = 'ast-tarnos-v341';
 const URLS_TO_CACHE = [
-  './',
-  './index.html',
   './COACH.html',
   './JOUEUR.html',
-  './MATCH.html',
   './manifest.json',
-  './plateau-coach-4222.html', './plateau-coach-4231.html', './plateau-coach-352.html', './plateau-coach-433.html',
-  './plateau-joueur-4222.html', './plateau-joueur-4231.html', './plateau-joueur-352.html', './plateau-joueur-433.html',
-  './terrain-1.webp', './terrain-2.webp',
-  './terrain-p1.jpg', './terrain-p2.jpg', './terrain-p3.jpg', './terrain-p4.jpg', './terrain-p5.jpg', './terrain-p6.jpg', './terrain-p7.jpg'
+  './manifest-coach.json',
+  './icon-192.png', './icon-512.png', './coach-192.png'
 ];
 
 self.addEventListener('install', function(event) {

@@ -1,17 +1,33 @@
 {
-  "name": "AST Tarnos - Espace Joueur",
+  "id": "./JOUEUR.html",
+  "name": "AS Tarnos · Espace joueur",
   "short_name": "AST Joueur",
-  "description": "Espace joueur du club AST Tarnos (R2) - convocations, planning, actualités",
+  "description": "L'appli des joueurs de l'AS Tarnos : convocations, séances, compo, vidéos.",
   "start_url": "./JOUEUR.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0a0a",
-  "theme_color": "#F97316",
+  "background_color": "#eef2f9",
+  "theme_color": "#1d4ed8",
   "lang": "fr",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

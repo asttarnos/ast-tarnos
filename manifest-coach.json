@@ -1,0 +1,27 @@
+{
+  "id": "./COACH.html",
+  "name": "AS Tarnos · Espace coach",
+  "short_name": "AST Coach",
+  "description": "L'appli du coach de l'AS Tarnos.",
+  "start_url": "./COACH.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef2f9",
+  "theme_color": "#1d4ed8",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "coach-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "coach-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
