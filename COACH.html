@@ -887,10 +887,10 @@ ECRANS["sem-plan"]=async function(){var SE=await seancesEnr(true),lun0=lundiDe()
 /* ---------- SÉANCES : préparer ---------- */
 var SEd=null,BLOCS_DEF=[["Échauffement",15],["Corps de séance",0],["Jeu",0],["Retour au calme",10]];
 var THEMES_S=["Conservation","Jeu de position","Sortie de balle","Pressing / récupération","Transitions","Finition / frappes","Centres et jeu dans la surface","Défense de zone","Coups de pied arrêtés","Physique / intermittent","Vitesse","Mise en place du match","Récupération"];
-async function seInit(id){var SE=await seancesEnr(),r=SE[id];if(r){SEd={id:id,date:r.date,k:r.k,lab:r.lab,h:r.h,theme:r.theme||"",objectifs:r.objectifs||"",blocs:copie(r.blocs&&r.blocs.length?r.blocs:BLOCS_DEF.map(function(b){return{nom:b[0],ex:[]}})),valide:!!r.valide,pres:r.presences||"{}",modifie:false};return}
+async function seInit(id){var SE=await seancesEnr(),r=SE[id];if(r){SEd={id:id,date:r.date,k:r.k,lab:r.lab,h:r.h,theme:r.theme||"",objectifs:r.objectifs||"",blocs:copie(r.blocs&&r.blocs.length?r.blocs:BLOCS_DEF.map(function(b){return{nom:b[0],ex:[]}})),valide:!!r.valide,pres:r.presences||"{}",docs:Array.isArray(r.docs)?r.docs:[],modifie:false};return}
   var o=null;if(id&&id!=="nouvelle"){var d=dIsoJ(id),k=id.split("_")[1],sc=seances().filter(function(x){return x.k===k})[0];if(d&&sc)o={d:d,sc:sc}}
   if(!o&&id!=="nouvelle"){var cr=creneauxSemaine(lundiDe()).concat(creneauxSemaine(lundiDe(new Date(Date.now()+7*864e5))));o=cr.filter(function(x){return ecartJours(x.d)>=0})[0]||cr[0]}
-  var d0=o?o.d:new Date();SEd={id:o?isoJ(o.d)+"_"+o.sc.k:null,date:isoJ(d0),k:o?o.sc.k:"x"+Date.now().toString(36),lab:o?o.sc.lab:"Séance",h:o?o.sc.h:"19h30",theme:"",objectifs:"",blocs:BLOCS_DEF.map(function(b){return{nom:b[0],ex:b[1]?[{t:b[0]==="Échauffement"?"Échauffement avec ballon":"Étirements, retour au calme",d:b[1],c:""}]:[]}}),valide:false,pres:"{}",modifie:false,nouvelle:!o}}
+  var d0=o?o.d:new Date();SEd={id:o?isoJ(o.d)+"_"+o.sc.k:null,date:isoJ(d0),k:o?o.sc.k:"x"+Date.now().toString(36),lab:o?o.sc.lab:"Séance",h:o?o.sc.h:"19h30",theme:"",objectifs:"",blocs:BLOCS_DEF.map(function(b){return{nom:b[0],ex:b[1]?[{t:b[0]==="Échauffement"?"Échauffement avec ballon":"Étirements, retour au calme",d:b[1],c:""}]:[]}}),valide:false,pres:"{}",docs:[],modifie:false,nouvelle:!o}}
 window.seMaj=function(ch,v){SEd[ch]=v;SEd.modifie=true;seBouton()};
 window.seEx=function(b,i,ch,v){SEd.blocs[b].ex[i][ch]=ch==="d"?(parseInt(v,10)||0):v;SEd.modifie=true;seBouton();if(ch==="d"){var t=$("se-tot");if(t)t.textContent=seDuree()+" min"}};
 window.seAjEx=function(b){SEd.blocs[b].ex.push({t:"",d:15,c:""});SEd.modifie=true;rendre()};
@@ -903,9 +903,9 @@ function seListeBib(L,b){return L.slice(0,80).map(function(x,i){return'<button c
 window.seFiltre=function(q){q=q.toLowerCase();$("se-bib").innerHTML=seListeBib(SEd._bib.filter(function(x){return(x.t+" "+x.th).toLowerCase().indexOf(q)>=0}),SEd._bibB)};
 window.sePrendre=function(b,i){var x=SEd._bib[i];SEd.blocs[b].ex.push({t:x.t,d:x.d,c:x.c});SEd.modifie=true;fermerVolet();rendre()};
 window.seSauver=async function(){var s=SEd;if(!s.date){toast("Choisis une date");return}var d=dIsoJ(s.date);if(!s.id||s.nouvelle){s.id=s.date+"_"+s.k}
-  toast("Enregistrement…");try{await ecrireSeance(s.id,{date:s.date,k:s.k,lab:s.lab,h:s.h,theme:s.theme,objectifs:s.objectifs,contenu:JSON.stringify(s.blocs),presences:s.pres||"{}",valide:!!s.valide,maj:new Date().toISOString()});
+  toast("Enregistrement…");try{await ecrireSeance(s.id,{date:s.date,k:s.k,lab:s.lab,h:s.h,theme:s.theme,objectifs:s.objectifs,contenu:JSON.stringify(s.blocs),presences:s.pres||"{}",valide:!!s.valide,docs:s.docs||[],maj:new Date().toISOString()});
     if(s.theme){try{await majSaison(function(data){var L=data.PLANNING_MENSUEL||(data.PLANNING_MENSUEL=[]),f=frJ(d),k=L.findIndex(function(x){return x&&x.date===f});var o={date:f,theme:s.theme,sousThemes:String(s.objectifs||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)};if(k>=0){if(JSON.stringify(L[k])===JSON.stringify(o))return false;L[k]=o}else L.push(o)})}catch(e){}}
-    s.modifie=false;s.nouvelle=false;CACHE.seances=null;toast("Séance enregistrée");rendre()}catch(e){toast("Pas enregistrée : vérifie ta connexion")}};
+    s.modifie=false;s.nouvelle=false;CACHE.seances=null;if(!window._seSilence)toast("Séance enregistrée");rendre();return true}catch(e){toast("Pas enregistrée : vérifie ta connexion");return false}};
 window.imprimerSeance=async function(id){var SE=await seancesEnr(),r=id?SE[id]:null,s=r?{date:r.date,lab:r.lab,h:r.h,theme:r.theme,objectifs:r.objectifs,blocs:r.blocs}:SEd;if(!s)return;var d=dIsoJ(s.date),tot=s.blocs.reduce(function(a,b){return a+b.ex.reduce(function(x,y){return x+(+y.d||0)},0)},0);
   imprimer("Séance",'<h1>Séance · '+E(s.theme||s.lab||"")+'</h1><div class="sous">'+E(NOM_CLUB_S()+" · "+(d?hJour(d):"")+" · "+(s.h||"")+" · "+tot+" minutes")+'</div>'+(s.objectifs?'<div class="bloc">'+E(s.objectifs)+'</div>':"")+s.blocs.filter(function(b){return b.ex.length}).map(function(b){return'<h2>'+E(b.nom)+'</h2><table>'+b.ex.map(function(x){return'<tr><td>'+E(x.t||"Exercice")+'<br><span style="font-weight:normal;color:#55607a">'+(+x.d||0)+' min</span></td><td style="white-space:pre-wrap">'+E(x.c||"")+'</td></tr>'}).join("")+'</table>'}).join(""))};
 ECRANS["sem-edit"]=async function(){if(!SEd||(ETAT.sous.seid&&SEd.id!==ETAT.sous.seid&&!(ETAT.sous.seid==="nouvelle"&&SEd.nouvelle)))await seInit(ETAT.sous.seid);var s=SEd,d=dIsoJ(s.date);
@@ -913,8 +913,8 @@ ECRANS["sem-edit"]=async function(){if(!SEd||(ETAT.sous.seid&&SEd.id!==ETAT.sous
   h+='<div class="grille g12" style="align-items:start"><div class="col"><div class="c"><div class="t"><b>La séance</b></div>'+(s.nouvelle?'<div class="champ"><span>Date</span><input class="fi" type="date" value="'+E(s.date)+'" onchange="seMaj(\'date\',this.value)"></div><div class="grille g2" style="gap:0 10px"><div class="champ"><span>Nom</span><input class="fi" value="'+E(s.lab)+'" oninput="seMaj(\'lab\',this.value)"></div><div class="champ"><span>Heure</span><input class="fi" value="'+E(s.h)+'" placeholder="19h30" oninput="seMaj(\'h\',this.value)"></div></div>':"")+
     '<div class="champ"><span>Thème</span><input class="fi" list="se-th" value="'+E(s.theme)+'" placeholder="Ex. : Pressing / récupération" oninput="seMaj(\'theme\',this.value)"><datalist id="se-th">'+THEMES_S.map(function(t){return'<option value="'+E(t)+'">'}).join("")+'</datalist></div>'+
     '<div class="champ"><span>Objectifs</span><textarea class="fi" rows="3" placeholder="Un objectif par ligne" oninput="seMaj(\'objectifs\',this.value)">'+E(s.objectifs)+'</textarea></div>'+
-    '<div class="chiffre" style="margin-top:14px"><b id="se-tot">'+seDuree()+' min</b><span class="k">durée totale</span></div></div></div>';
-  h+='<div class="c"><div class="t"><b>Le contenu</b></div>'+s.blocs.map(function(b,bi){return'<div class="bloc-s"><div style="display:flex;align-items:center;gap:10px;justify-content:space-between"><b style="font:800 15px var(--T);text-transform:uppercase">'+E(b.nom)+'</b><span style="display:flex;gap:12px"><a class="lien" onclick="SEd._bibB='+bi+';seBiblio('+bi+')">Depuis ma bibliothèque</a><a class="lien" onclick="seAjEx('+bi+')">+ Exercice</a></span></div>'+
+    '<div class="chiffre" style="margin-top:14px"><b id="se-tot">'+seDuree()+' min</b><span class="k">durée totale</span></div></div>'+seBlocDocs()+'</div>';
+  h+='<div class="c"><div class="t"><b>Le contenu</b></div>'+s.blocs.map(function(b,bi){return'<div class="bloc-s"><div style="display:flex;align-items:center;gap:6px 12px;justify-content:space-between;flex-wrap:wrap"><b style="font:800 15px var(--T);text-transform:uppercase">'+E(b.nom)+'</b><span style="display:flex;gap:12px"><a class="lien" onclick="SEd._bibB='+bi+';seBiblio('+bi+')">Bibliothèque</a><a class="lien" onclick="seAjEx('+bi+')">+ Exercice</a></span></div>'+
       b.ex.map(function(x,i){return'<div class="ex"><input class="fi" placeholder="Nom de l\'exercice" value="'+E(x.t)+'" oninput="seEx('+bi+','+i+',\'t\',this.value)"><input class="fi" type="number" min="0" value="'+(+x.d||0)+'" title="minutes" oninput="seEx('+bi+','+i+',\'d\',this.value)"><button class="btn l" style="padding:10px 12px" onclick="seSupEx('+bi+','+i+')" aria-label="Enlever">✕</button><textarea class="fi" placeholder="Organisation, consignes, variantes…" oninput="seEx('+bi+','+i+',\'c\',this.value)">'+E(x.c||"")+'</textarea></div>'}).join("")+(b.ex.length?"":'<div class="k" style="text-transform:none;letter-spacing:0;margin-top:6px">Rien pour l\'instant.</div>')+'</div>'}).join("")+'</div></div>';
   return h};
 
@@ -997,15 +997,55 @@ window.lvEntree=function(num,v){var j=lvJ(num);j.entree=v===""?null:Math.max(0,M
 "#nav-ret button{border:0;cursor:pointer;font:800 13.5px var(--T);text-transform:uppercase;letter-spacing:.03em;padding:11px 16px;clip-path:var(--pente);background:var(--bleu);color:#fff;white-space:nowrap}",
 "#nav-ret button.l{background:var(--doux);color:var(--bleu)}",
 "@media (max-width:860px){#barre .l1{flex-wrap:nowrap!important}#nav-ret button{padding:10px 12px;font-size:12px}#barre .club span{display:none}#barre .club b{font-size:15px}}",
+".acc-e{display:flex;flex-direction:column;height:calc(100dvh - var(--hb,70px) - 26px);min-height:480px}.acc-e .titre{margin:0 0 10px}.acc-e .afaire{margin-bottom:10px;padding:12px 16px}.acc-e .acc4{flex:1;min-height:0;grid-template-rows:1fr 1fr;grid-template-columns:1fr 1fr;margin-top:0!important;gap:12px}.acc-e .tuile{min-height:0}",
+"@media (max-width:700px){.acc-e .acc4{gap:10px}.acc-e .tuile{padding:14px 14px 12px;border-radius:20px}.acc-e .tuile h2{font-size:21px;margin:8px 0 2px}.acc-e .tuile .st{font-size:12.5px;line-height:1.35}.acc-e .tuile .go{right:12px;top:10px;font-size:22px}.acc-e .tuile .ti svg{width:32px;height:32px}.acc-e .tuile .chips{gap:4px;padding-top:8px}.acc-e .tuile .chips span{font-size:10.5px;padding:3px 6px}.acc-e .afaire .pic{width:38px;height:38px;font-size:18px}.acc-e .afaire .g b{font-size:14.5px}.acc-e .afaire .g span{font-size:12px}}",
+"body.acc #page{padding-bottom:10px!important}",
+".tuile .ti{display:block;opacity:.95}",
 ".acc4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:700px){.acc4{grid-template-columns:1fr}}",
 ".tuile{border-radius:24px;padding:22px 22px 20px;color:#fff;cursor:pointer;min-height:190px;display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(11,20,48,.16);transition:transform .12s}.tuile:active{transform:scale(.98)}",
-".tuile .ti{width:44px;height:44px}.tuile h2{margin:14px 0 4px;font:800 32px/1 var(--D);text-transform:uppercase}.tuile .st{font:600 14.5px/1.45 var(--T);opacity:.95}.tuile .go{position:absolute;right:20px;top:18px;font:800 30px var(--D)}",
+".tuile h2{margin:14px 0 4px;font:800 32px/1 var(--D);text-transform:uppercase}.tuile .st{font:600 14.5px/1.45 var(--T);opacity:.95}.tuile .go{position:absolute;right:20px;top:18px;font:800 30px var(--D)}",
 ".tuile .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:14px}.tuile .chips span{background:rgba(255,255,255,.2);border-radius:8px;padding:4px 9px;font:800 12px var(--T)}",
 ".smenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}",
 ".sm{background:#fff;border-radius:18px;box-shadow:var(--ombre);padding:18px;cursor:pointer;display:flex;gap:14px;align-items:flex-start;transition:transform .12s}.sm:active{transform:scale(.98)}.sm .e{font-size:28px;line-height:1;flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--doux)}.sm .g{flex:1;min-width:0}.sm .g b{display:block;font:800 17px var(--T)}.sm .g .d2{display:block;font:600 13px/1.4 var(--T);color:var(--mute)}.sm .tg{margin-top:8px}",
 ".sm.gros{grid-column:1/-1;background:linear-gradient(115deg,#0b2a8f,var(--bleu) 55%,var(--bleu2));color:#fff}.sm.gros .g .d2{color:rgba(255,255,255,.85)}.sm.gros .e{background:rgba(255,255,255,.16)}",
 ".autres{margin-top:22px}.autres summary{cursor:pointer;font:800 13px var(--T);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:8px 0}.autres .al{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}"
 ].join("\n");document.head.appendChild(st)})();
+
+
+/* ---- une seule famille d'icônes, au trait ---- */
+var IC={cone:'<path d="M9.5 4h5l4 15h-13z"/><path d="M8 11h8M7 15h10"/><path d="M3 20h18"/>',
+ ballon:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.8 2.8-1.5 4.5H9.7l-1.5-4.5z"/><path d="M12 3v4.5M20.6 9.5l-4.8.8M17.6 19.3l-3.3-4.5M6.4 19.3l3.3-4.5M3.4 9.5l4.8.8"/>',
+ maillot:'<path d="M8.5 3L4 5.5 2.5 10l3 1.2V21h13v-9.8l3-1.2L20 5.5 15.5 3c-.6 1.6-2 2.6-3.5 2.6S9.1 4.6 8.5 3z"/><path d="M10.5 11h3v6"/>',
+ ecusson:'<path d="M12 2.8l7.5 3v6c0 4.6-3.2 8-7.5 9.4C7.7 19.8 4.5 16.4 4.5 11.8v-6z"/><path d="M12 8l1.3 2.7 3 .4-2.2 2.1.5 3L12 14.8l-2.6 1.4.5-3-2.2-2.1 3-.4z"/>',
+ cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+ coche:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 12.5l3 3 6-6.5"/>',
+ plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ histo:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5v4h4"/><path d="M12 7.5V12l3 2"/>',
+ groupe:'<circle cx="9" cy="8" r="3.3"/><path d="M2.8 20c.8-3.5 3.3-5.4 6.2-5.4s5.4 1.9 6.2 5.4"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.3c2.5.2 4.2 1.8 4.8 4.7"/>',
+ livre:'<path d="M4 4.5h6.5c1 0 1.5.6 1.5 1.5v14c0-1-.6-1.5-1.5-1.5H4zM20 4.5h-6.5c-1 0-1.5.6-1.5 1.5v14c0-1 .6-1.5 1.5-1.5H20z"/>',
+ voix:'<path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+ loupe:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+ terrain:'<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M4 12h16"/><circle cx="12" cy="12" r="2.6"/><path d="M8.5 2.5v3h7v-3M8.5 21.5v-3h7v3"/>',
+ dossier:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 14h8"/>',
+ feuille:'<path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14 2.5V7h5M9 12h7M9 15.5h7M9 9h3"/>',
+ chrono:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 2.5h4M18.5 6.5l1.5-1.5"/>',
+ trophee:'<path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5c0 3 1.3 4.5 3.4 4.8M16.5 6h3c0 3-1.3 4.5-3.4 4.8M12 13.5v3.5M8.5 20.5h7l-.8-3.5H9.3z"/>',
+ barres:'<path d="M4 20.5h16"/><rect x="5.5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="15.5" y="13.5" width="3" height="4.5" rx="1"/>',
+ camera:'<rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/>',
+ fiche:'<rect x="3.5" y="3" width="17" height="18" rx="2.5"/><circle cx="12" cy="9.5" r="2.8"/><path d="M7.5 17.5c.8-2.4 2.5-3.6 4.5-3.6s3.7 1.2 4.5 3.6"/>',
+ eclair:'<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+ croix:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7.5v9M7.5 12h9"/>',
+ imprim:'<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8.5" rx="2"/><path d="M7 14h10v7H7z"/>',
+ cible:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+ bulle:'<path d="M20.5 12a8 8 0 0 1-11.8 7L3.5 20.5 5 15.6A8 8 0 1 1 20.5 12z"/>',
+ cloche:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+ doc:'<path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14 2.5V7h5"/><path d="M9 13h6M9 16.5h4"/>',
+ video:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 9v6l5-3z"/>',
+ journal:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8.5h10M7 12h10M7 15.5h6"/>',
+ stade:'<ellipse cx="12" cy="12" rx="9.5" ry="6.5"/><ellipse cx="12" cy="12" rx="5" ry="3"/><path d="M2.5 12h4.5M17 12h4.5"/>',
+ photo:'<rect x="2.5" y="6" width="19" height="14" rx="2.5"/><circle cx="12" cy="13" r="3.8"/><path d="M8 6l1.6-2.5h4.8L16 6"/>'};
+function ico(n,c,t){return'<svg viewBox="0 0 24 24" width="'+(t||24)+'" height="'+(t||24)+'" fill="none" stroke="'+(c||"currentColor")+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(IC[n]||"")+'</svg>'}
+var ICO_RUB={seances:"cone",match:"ballon",joueurs:"maillot",club:"ecusson"},COUL_RUB={seances:"#0f766e",match:"#1d4ed8",joueurs:"#c2410c",club:"#6d28d9"};
 
 /* le dossier d'avant-match : le vrai, celui aux 10 parties */
 delete ECRANS.studio;
@@ -1019,64 +1059,82 @@ dessinerBarre=function(){var p=poleDe(ETAT.ecran),r=RUB[p.id],estMenu=r&&r.m===E
 
 /* ---------- ACCUEIL ---------- */
 ECRANS.semaine=async function(){var D=await donneesSemaine(),p=D.p,maint=new Date();
-  var h='<div class="titre"><h1>'+(maint.getHours()<12?"Bonjour":"Bonsoir")+' coach</h1><span>'+E(JOURS[maint.getDay()]+" "+maint.getDate()+" "+MOIS_C[maint.getMonth()])+'</span></div>';
-  if(D.todo.length){var t=D.todo[0];h+='<div class="afaire urg" onclick="'+t.go+'"><span class="pic">'+t.ic+'</span><div class="g"><b>'+E(t.t)+'</b><span>'+E(t.s)+(D.todo.length>1?" · et "+(D.todo.length-1)+" autre"+(D.todo.length>2?"s":"")+" chose"+(D.todo.length>2?"s":"")+" à faire":"")+'</span></div><span style="font:800 20px var(--D)">›</span></div>'}
+  var h='<div class="acc-e"><div class="titre"><h1>'+(maint.getHours()<12?"Bonjour":"Bonsoir")+' coach</h1><span>'+E(JOURS[maint.getDay()]+" "+maint.getDate()+" "+MOIS_C[maint.getMonth()])+'</span></div>';
+  var EM={"✅":"coche","📋":"cal","⚽":"ballon","⏱":"chrono","👥":"groupe","📣":"voix","🧩":"terrain","📝":"feuille"};if(D.todo.length){var t=D.todo[0];h+='<div class="afaire urg" onclick="'+t.go+'"><span class="pic">'+ico(EM[t.ic]||"cal","#fff",22)+'</span><div class="g"><b>'+E(t.t)+'</b><span>'+E(t.s)+(D.todo.length>1?" · et "+(D.todo.length-1)+" autre"+(D.todo.length>2?"s":"")+" chose"+(D.todo.length>2?"s":"")+" à faire":"")+'</span></div><span style="font:800 20px var(--D)">›</span></div>'}
   var sem=D.cr.map(function(o){var r=D.SE[o.id],st=etatSeance(r);return JN[o.d.getDay()]+" : "+st[0].toLowerCase()});
   var e=p?ecartJours(p.d):null,mF=D.F.moy;
-  var tuile=function(id,lignes,chips){var r=RUB[id];return'<div class="tuile" style="background:'+r.c+'" onclick="aller(\''+r.m+'\')">'+(ICO[id]||"").replace('class="ic"','class="ti"')+'<span class="go">›</span><h2>'+r.t+'</h2><div class="st">'+lignes+'</div>'+(chips&&chips.length?'<div class="chips">'+chips.map(function(c){return"<span>"+E(c)+"</span>"}).join("")+'</div>':"")+'</div>'};
+  var tuile=function(id,lignes,chips){var r=RUB[id];return'<div class="tuile" style="background:'+r.c+'" onclick="aller(\''+r.m+'\')">'+'<span class="ti">'+ico(ICO_RUB[id],"#fff",44)+'</span>'+'<span class="go">›</span><h2>'+r.t+'</h2><div class="st">'+lignes+'</div>'+(chips&&chips.length?'<div class="chips">'+chips.map(function(c){return"<span>"+E(c)+"</span>"}).join("")+'</div>':"")+'</div>'};
   h+='<div class="acc4" style="margin-top:16px">'+
     tuile("seances",D.prochS?"Prochaine : "+E(JOURL[D.prochS.d.getDay()]+" "+hHeure(D.prochS.d)):"Pas de séance prévue",sem.concat(D.aPasValide?[D.aPasValide+" appel"+(D.aPasValide>1?"s":"")+" à valider"]:[]))+
     tuile("match",p?(e===0?"Aujourd'hui":"J-"+e)+" · "+E(p.c.adversaire)+"<br>"+E(hJour(p.d)+" · "+(p.c.lieu==="E"?"extérieur":"domicile")):"Pas de match prévu",p?[(D.grpOk?"✓ ":"")+"Groupe",(D.co?"✓ ":"")+"Compo",((D.FM.consignesOff||D.FM.consignesDef)?"✓ ":"")+"Plan"]:[])+
     tuile("joueurs",D.J.length+" joueurs<br>"+D.BL.length+" blessé"+(D.BL.length>1?"s":"")+(mF!=null?" · forme "+virg(mF.toFixed(1))+"/10":""),[])+
-    tuile("club","Messages, rappels, documents, vidéos",[D.nT+"/"+D.J.length+" notifications"])+'</div>';
+    tuile("club","Messages, rappels, documents, vidéos",[D.nT+"/"+D.J.length+" notifications"])+'</div></div>';
   return h};
+(function(){var a0=apres;apres=function(){a0();var b=$("barre");if(b)document.documentElement.style.setProperty("--hb",b.offsetHeight+"px");document.body.classList.toggle("acc",ETAT.ecran==="semaine")}})();
 
 /* ---------- les menus de chaque rubrique ---------- */
-function carteMenu(e,titreM,desc,go,tg,gros){return'<div class="sm'+(gros?" gros":"")+'" onclick="'+go+'"><span class="e">'+e+'</span><div class="g"><b>'+titreM+'</b><span class="d2">'+desc+'</span>'+(tg||"")+'</div></div>'}
+var RUB_C="#1d4ed8";function carteMenu(e,titreM,desc,go,tg,gros){return'<div class="sm'+(gros?" gros":"")+'" onclick="'+go+'"><span class="e" style="'+(gros?"":"background:"+RUB_C+"14")+'">'+ico(e,gros?"#fff":RUB_C,26)+'</span><div class="g"><b>'+titreM+'</b><span class="d2">'+desc+'</span>'+(tg||"")+'</div></div>'}
 function autresOutils(id){var p=POLES.filter(function(x){return x.id===id})[0],L=p.s.filter(function(x){return x[2]&&!natif(x[1])});return L.length?'<details class="autres"><summary>Autres outils (ancienne présentation) ▾</summary><div class="al">'+L.map(function(x){return'<button class="puce" onclick="aller(\''+x[1]+'\')">'+E(x[0])+' ↗</button>'}).join("")+'</div></details>':""}
 function tgS(ok,txt,c){return'<div><span class="tg '+(ok?"ok":c||"wh")+'">'+(ok?"✓ ":"")+txt+'</span></div>'}
-ECRANS["m-seances"]=async function(){var D=await donneesSemaine(),o=D.prochS,r=o?D.SE[o.id]:null,prete=r&&(r.theme||(r.blocs||[]).length);
+ECRANS["m-seances"]=async function(){RUB_C="#0f766e";var D=await donneesSemaine(),o=D.prochS,r=o?D.SE[o.id]:null,prete=r&&(r.theme||(r.blocs||[]).length);
   var h=titre("Séances","Préparer, faire l'appel, valider.");
-  h+='<div class="smenu">'+(o?carteMenu("📋",(prete?"La séance de ":"Préparer la séance de ")+JOURL[o.d.getDay()],E(hHeure(o.d))+(r&&r.theme?" · "+E(r.theme):" · pas encore préparée"),"editerSeance('"+o.id+"')",tgS(prete,prete?"prête":"à préparer"),true):"")+
-    carteMenu("✅","Faire l'appel","Présent, absent, blessé, puis tu valides : les présences se mettent à jour.","aller('sem-appel')",D.aPasValide?tgS(false,D.aPasValide+" à valider","wa"):tgS(true,"à jour"))+
-    carteMenu("🗓","Planning des séances","Cette semaine et les deux suivantes.","aller('sem-plan')")+
-    carteMenu("➕","Créer une séance en plus","Une séance hors du mardi et du jeudi.","editerSeance('nouvelle')")+
-    carteMenu("📚","Séances passées","L'historique, avec les présents.","aller('sem-histo')")+
-    carteMenu("👀","Qui vient cette semaine","Les réponses des joueurs pour chaque séance.","aller('seances')")+
-    carteMenu("🧠","Exercices et bibliothèque","Tes exercices dessinés (ancienne présentation).","ancien('constructeur')")+
+  h+='<div class="smenu">'+(o?carteMenu("cal",(prete?"La séance de ":"Préparer la séance de ")+JOURL[o.d.getDay()],E(hHeure(o.d))+(r&&r.theme?" · "+E(r.theme):" · pas encore préparée"),"editerSeance('"+o.id+"')",tgS(prete,prete?"prête":"à préparer"),true):"")+
+    carteMenu("coche","Faire l'appel","Présent, absent, blessé, puis tu valides : les présences se mettent à jour.","aller('sem-appel')",D.aPasValide?tgS(false,D.aPasValide+" à valider","wa"):tgS(true,"à jour"))+
+    carteMenu("cal","Planning des séances","Cette semaine et les deux suivantes.","aller('sem-plan')")+
+    carteMenu("plus","Créer une séance en plus","Une séance hors du mardi et du jeudi.","editerSeance('nouvelle')")+
+    carteMenu("histo","Séances passées","L'historique, avec les présents.","aller('sem-histo')")+
+    carteMenu("groupe","Qui vient cette semaine","Les réponses des joueurs pour chaque séance.","aller('seances')")+
+    carteMenu("livre","Exercices et bibliothèque","Tes exercices dessinés (ancienne présentation).","ancien('constructeur')")+
     '</div>'+autresOutils("seances");return h};
-ECRANS["m-match"]=async function(){var D=await donneesSemaine(),p=D.p,e=p?ecartJours(p.d):null,co=D.co,FM=D.FM,joue=p&&(S.MATCHS||[]).some(function(m){return m.date===p.c.date&&memeClub(m.adversaire,p.c.adversaire)});
+ECRANS["m-match"]=async function(){RUB_C="#1d4ed8";var D=await donneesSemaine(),p=D.p,e=p?ecartJours(p.d):null,co=D.co,FM=D.FM,joue=p&&(S.MATCHS||[]).some(function(m){return m.date===p.c.date&&memeClub(m.adversaire,p.c.adversaire)});
   var h=titre("Match",p?"Prochain : "+E(p.c.adversaire)+" · "+(e===0?"aujourd'hui":"J-"+e):"Pas de match prévu")+(p?bandeauMatch(leMatch()):"");
   var tous=D.v.A.concat(D.v.B),att=D.grpOk?tous.filter(function(n){return!repDe(D.CF,n)}).length:0;
   h+='<div class="k" style="margin:4px 0 10px">Avant le match</div><div class="smenu">'+
-    carteMenu("👥","1 · Le groupe et la convocation","Dispos, équipe A ou B, séances, rendez-vous.","aller('groupe')",tgS(D.grpOk,D.grpOk?"publiée":"à faire"))+
-    carteMenu("📣","2 · Les confirmations","Qui a confirmé, qui manque, relances.","aller('convos')",D.grpOk?(att?tgS(false,att+" sans réponse","wa"):tgS(true,"tout le monde")):"")+
-    carteMenu("🔎","3 · L'adversaire","Classement, nos matchs contre eux, ta fiche.","aller('adversaires')")+
-    carteMenu("🧩","4 · La composition","Le onze et les remplaçants sur le terrain.","aller('compos')",tgS(co&&co.c.publiee,co?(co.c.publiee?"montrée aux joueurs":"prête"):"à faire",co?"bl":"wh"))+
-    carteMenu("📂","5 · Le dossier d'avant-match","Ton dossier complet en 10 parties, la présentation, l'envoi aux joueurs en 4 étapes.","ancien('studio')",'<div><span class="tg ye">Ton dossier complet ↗</span></div>')+
-    carteMenu("🧾","6 · La feuille de match","Plan avec et sans ballon, missions, coups de pied arrêtés.","aller('feuille-match')",tgS(!!(FM.consignesOff||FM.consignesDef),(FM.consignesOff||FM.consignesDef)?"écrite":"à faire"))+'</div>';
+    carteMenu("groupe","1 · Le groupe et la convocation","Dispos, équipe A ou B, séances, rendez-vous.","aller('groupe')",tgS(D.grpOk,D.grpOk?"publiée":"à faire"))+
+    carteMenu("voix","2 · Les confirmations","Qui a confirmé, qui manque, relances.","aller('convos')",D.grpOk?(att?tgS(false,att+" sans réponse","wa"):tgS(true,"tout le monde")):"")+
+    carteMenu("loupe","3 · L'adversaire","Classement, nos matchs contre eux, ta fiche.","aller('adversaires')")+
+    carteMenu("terrain","4 · La composition","Le onze et les remplaçants sur le terrain.","aller('compos')",tgS(co&&co.c.publiee,co?(co.c.publiee?"montrée aux joueurs":"prête"):"à faire",co?"bl":"wh"))+
+    carteMenu("dossier","5 · Le dossier d'avant-match","Ton dossier complet en 10 parties, la présentation, l'envoi aux joueurs en 4 étapes.","ancien('studio')",'<div><span class="tg ye">Ton dossier complet ↗</span></div>')+
+    carteMenu("feuille","6 · La feuille de match","Plan avec et sans ballon, missions, coups de pied arrêtés.","aller('feuille-match')",tgS(!!(FM.consignesOff||FM.consignesDef),(FM.consignesOff||FM.consignesDef)?"écrite":"à faire"))+'</div>';
   h+='<div class="k" style="margin:20px 0 10px">Le jour du match et après</div><div class="smenu">'+
-    carteMenu("⏱",e===0&&!joue?"Lancer le mode match":"Mode match","Au bord du terrain, ou saisir un match déjà joué.","aller('bord')",e===0&&!joue?tgS(false,"c'est aujourd'hui","ye"):"")+
-    carteMenu("⚽","Résultats","Scores, notes et homme du match.","aller('matchs')",D.der?'<div><span class="tg '+(D.der.m.res==="V"?"ok":D.der.m.res==="D"?"ko":"wh")+'">Dernier : '+E(D.der.m.ast)+"–"+E(D.der.m.adv)+'</span></div>':"")+
-    carteMenu("🏆","Classement","Le classement de la poule.","aller('classement')",D.rg>=0?'<div><span class="tg bl">'+(D.rg+1)+'e</span></div>':"")+
-    carteMenu("📊","La saison en chiffres","Temps de jeu A et B, titulaires, remplaçants.","aller('stats')")+
-    carteMenu("🎬","Retours vidéo","Tes analyses vidéo (ancienne présentation).","ancien('rapports')")+'</div>'+autresOutils("match");return h};
-ECRANS["m-joueurs"]=async function(){var D=await donneesSemaine(),mF=D.F.moy;
+    carteMenu("chrono",e===0&&!joue?"Lancer le mode match":"Mode match","Au bord du terrain, ou saisir un match déjà joué.","aller('bord')",e===0&&!joue?tgS(false,"c'est aujourd'hui","ye"):"")+
+    carteMenu("ballon","Résultats","Scores, notes et homme du match.","aller('matchs')",D.der?'<div><span class="tg '+(D.der.m.res==="V"?"ok":D.der.m.res==="D"?"ko":"wh")+'">Dernier : '+E(D.der.m.ast)+"–"+E(D.der.m.adv)+'</span></div>':"")+
+    carteMenu("trophee","Classement","Le classement de la poule.","aller('classement')",D.rg>=0?'<div><span class="tg bl">'+(D.rg+1)+'e</span></div>':"")+
+    carteMenu("barres","La saison en chiffres","Temps de jeu A et B, titulaires, remplaçants.","aller('stats')")+
+    carteMenu("camera","Retours vidéo","Tes analyses vidéo (ancienne présentation).","ancien('rapports')")+'</div>'+autresOutils("match");return h};
+ECRANS["m-joueurs"]=async function(){RUB_C="#c2410c";var D=await donneesSemaine(),mF=D.F.moy;
   var h=titre("Joueurs",D.J.length+" joueurs");
-  h+='<div class="smenu">'+carteMenu("🧑‍🤝‍🧑","Effectif et fiches","La fiche de chaque joueur, ses chiffres, son bilan.","aller('effectif')")+
-    carteMenu("💪","Forme du groupe","Les réponses de la semaine, du plus bas au plus haut.","aller('forme-coach')",mF!=null?'<div><span class="tg '+(mF>=7?"ok":mF>=5.5?"wa":"ko")+'">'+virg(mF.toFixed(1))+'/10</span></div>':"")+
-    carteMenu("🩹","Santé et blessures","Ce que les joueurs ont déclaré.","aller('medical')",D.BL.length?tgS(false,D.BL.length+" en cours","ko"):tgS(true,"RAS"))+
-    carteMenu("⏱","Temps de jeu","Qui joue combien, en A et en B.","aller('stats')")+
-    carteMenu("🖨","Bilans de mi-saison","Un PDF par joueur, ou tous d'un coup.","imprimerBilan('tous')")+
-    carteMenu("🎯","Suivi individuel","Objectifs et entretiens (ancienne présentation).","ancien('suivi-objectifs')")+'</div>'+autresOutils("joueurs");return h};
-ECRANS["m-club"]=async function(){var D=await donneesSemaine();
+  h+='<div class="smenu">'+carteMenu("fiche","Effectif et fiches","La fiche de chaque joueur, ses chiffres, son bilan.","aller('effectif')")+
+    carteMenu("eclair","Forme du groupe","Les réponses de la semaine, du plus bas au plus haut.","aller('forme-coach')",mF!=null?'<div><span class="tg '+(mF>=7?"ok":mF>=5.5?"wa":"ko")+'">'+virg(mF.toFixed(1))+'/10</span></div>':"")+
+    carteMenu("croix","Santé et blessures","Ce que les joueurs ont déclaré.","aller('medical')",D.BL.length?tgS(false,D.BL.length+" en cours","ko"):tgS(true,"RAS"))+
+    carteMenu("chrono","Temps de jeu","Qui joue combien, en A et en B.","aller('stats')")+
+    carteMenu("imprim","Bilans de mi-saison","Un PDF par joueur, ou tous d'un coup.","imprimerBilan('tous')")+
+    carteMenu("cible","Suivi individuel","Objectifs et entretiens (ancienne présentation).","ancien('suivi-objectifs')")+'</div>'+autresOutils("joueurs");return h};
+ECRANS["m-club"]=async function(){RUB_C="#6d28d9";var D=await donneesSemaine();
   var h=titre("Club","Parler au groupe, partager, prévenir.");
-  h+='<div class="smenu">'+carteMenu("💬","Vestiaire","Le groupe de discussion de l'équipe.","aller('vestiaire')")+
-    carteMenu("🔔","Rappels et notifications","Rappels automatiques, envoyer une notification.","aller('rappels')",'<div><span class="tg '+(D.nT>=D.J.length*.8?"ok":"wa")+'">'+D.nT+'/'+D.J.length+' joueurs</span></div>')+
-    carteMenu("📄","Documents aux joueurs","Une photo ou un PDF, envoyé en un geste.","aller('docs')")+
-    carteMenu("🎥","Vidéothèque","Les vidéos et les clips des joueurs.","aller('analyse')")+
-    carteMenu("📰","Actualités","Les infos publiées sur l'accueil des joueurs.","aller('actus')")+
-    carteMenu("🏟","L'espace club","Staff, réunions, partenaires (ancienne présentation).","ancien('club-hub')")+'</div>'+autresOutils("club");return h};
+  h+='<div class="smenu">'+carteMenu("bulle","Vestiaire","Le groupe de discussion de l'équipe.","aller('vestiaire')")+
+    carteMenu("cloche","Rappels et notifications","Rappels automatiques, envoyer une notification.","aller('rappels')",'<div><span class="tg '+(D.nT>=D.J.length*.8?"ok":"wa")+'">'+D.nT+'/'+D.J.length+' joueurs</span></div>')+
+    carteMenu("doc","Documents aux joueurs","Une photo ou un PDF, envoyé en un geste.","aller('docs')")+
+    carteMenu("video","Vidéothèque","Les vidéos et les clips des joueurs.","aller('analyse')")+
+    carteMenu("journal","Actualités","Les infos publiées sur l'accueil des joueurs.","aller('actus')")+
+    carteMenu("stade","L'espace club","Staff, réunions, partenaires (ancienne présentation).","ancien('club-hub')")+'</div>'+autresOutils("club");return h};
+
+
+/* ---- documents de la séance : photo ou PDF, envoyés tout de suite aux joueurs ---- */
+async function envoyerDocJoueurs(pages,type,meta){var id=Date.now().toString(36),parts=[];if(type==="pdf"){var s=pages[0];for(var i=0;i<s.length;i+=MORCEAU)parts.push(s.slice(i,i+MORCEAU))}else pages.forEach(function(p){if(p.length>MORCEAU*1.4)throw new Error("image trop lourde");parts.push(p)});
+  for(var k=0;k<parts.length;k++){toast("Envoi aux joueurs "+(k+1)+"/"+parts.length+"…");await ecrireDoc("doc_"+id+"_"+k,parts[k])}
+  CACHE.doc_docs_index=undefined;var L=await indexDocs();L.push({id:id,titre:meta.titre,cat:meta.cat||"Séance",mot:meta.mot||"",type:type,parts:parts.length,pages:type==="pdf"?1:parts.length,pour:"tous",nums:[],date:new Date().toLocaleDateString("fr-FR"),cree:new Date().toISOString()});
+  await ecrireDoc("docs_index",JSON.stringify({liste:L}));CACHE.doc_docs_index={liste:L};return{id:id,titre:meta.titre,type:type,pages:type==="pdf"?1:parts.length}}
+function seTitreDoc(){var d=dIsoJ(SEd.date);return"Séance du "+(d?JOURL[d.getDay()]+" "+d.getDate()+" "+MOIS_C[d.getMonth()]:"")+(SEd.theme?" · "+SEd.theme:"")}
+async function seDocEnvoyer(pages,type){if(!pages.length)return;try{window._seSilence=true;if(SEd.nouvelle||SEd.modifie||!SEd.id){var ok=await seSauver();if(!ok)return}
+    var doc=await envoyerDocJoueurs(pages,type,{titre:seTitreDoc(),cat:"Séance"});SEd.docs=(SEd.docs||[]).concat([doc]);await ecrireSeance(SEd.id,{docs:SEd.docs});CACHE.seances=null;toast("Envoyé : les joueurs le voient dans leur onglet Docs");rendre()}
+  catch(e){toast("Pas envoyé : vérifie ta connexion")}finally{window._seSilence=false}}
+window.seDocPhotos=async function(files){var P=[];for(var i=0;i<files.length;i++){try{P.push(await reduireImage(files[i]))}catch(e){toast("Une image n'a pas pu être lue")}}await seDocEnvoyer(P,"photo")};
+window.seDocFichier=async function(files){var f=files[0];if(!f)return;if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){if(f.size>8*1024*1024){toast("PDF trop lourd (8 Mo maximum)");return}var url=await new Promise(function(ok){var fr=new FileReader();fr.onload=function(){ok(fr.result)};fr.readAsDataURL(f)});await seDocEnvoyer([url],"pdf")}else seDocPhotos(files)};
+window.seDocRetirer=async function(id){if(!confirm("Retirer ce document ? Les joueurs ne le verront plus."))return;try{CACHE.doc_docs_index=undefined;var L=(await indexDocs()).filter(function(x){return x.id!==id});await ecrireDoc("docs_index",JSON.stringify({liste:L}));CACHE.doc_docs_index={liste:L};SEd.docs=(SEd.docs||[]).filter(function(x){return x.id!==id});await ecrireSeance(SEd.id,{docs:SEd.docs});toast("Retiré");rendre()}catch(e){toast("Pas retiré : vérifie ta connexion")}};
+function seBlocDocs(){var L=SEd.docs||[];return'<div class="c"><div class="t"><b>Documents pour les joueurs</b>'+(L.length?'<span class="tg ok">'+L.length+' envoyé'+(L.length>1?"s":"")+'</span>':"")+'</div><div style="font:600 13.5px/1.45 var(--T);color:var(--mute)">Ta fiche papier en photo, ou un PDF. Il part tout de suite chez les joueurs, dans leur onglet Docs.</div>'+
+  '<div class="barre-act" style="margin:12px 0 0"><label class="btn" style="cursor:pointer">'+ico("photo","#fff",18)+' Prendre en photo<input type="file" accept="image/*" capture="environment" multiple hidden onchange="seDocPhotos(this.files);this.value=\'\'"></label><label class="btn l" style="cursor:pointer">'+ico("doc","currentColor",18)+' Ajouter un PDF<input type="file" accept="application/pdf,image/*" hidden onchange="seDocFichier(this.files);this.value=\'\'"></label></div>'+
+  L.map(function(d){return'<div class="ln"><span class="tg '+(d.type==="pdf"?"ko":"bl")+'">'+(d.type==="pdf"?"PDF":"PHOTO")+'</span><div class="g"><b style="font:700 14px var(--T)">'+E(d.titre)+'</b><span style="font:600 12px var(--T);color:var(--mute);display:block">Visible par les joueurs</span></div><a class="lien" onclick="seDocRetirer(\''+E(d.id)+'\')">Retirer</a></div>'}).join("")+'</div>'}
 
 /* l'appli s'ouvre toujours sur l'accueil */
 (function(){try{localStorage.removeItem("ast_cb_nav")}catch(e){}})();
